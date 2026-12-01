@@ -48,12 +48,13 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .quote-stars{color:#d8b98a;letter-spacing:8px}
 .quote-band blockquote{font-family:"Cormorant Garamond",serif;font-size:clamp(28px,4vw,43px);max-width:800px;margin:25px auto;line-height:1.25;color:#f7e9fc}
 .quote-band p{font-size:12px;letter-spacing:3px;color:#e2c47e}
-.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:75px;align-items:center}
-.portrait-art{position:relative;min-height:460px;overflow:hidden;border-radius:32px 32px 45% 45%;background:#291640;box-shadow:0 0 55px #a45cba25;border:1px solid #e8c67b77}
-.cecilia-portrait{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:saturate(.88);mask-image:linear-gradient(to bottom,black 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 70%,transparent 100%)}
-.portrait-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#24143a55 65%,#24143a 100%),linear-gradient(90deg,#24143a22,transparent 35%,#24143a22);pointer-events:none}
-.portrait-overlay{position:absolute;bottom:15px;left:0;right:0;z-index:2;text-align:center;color:#f9e9c7;font-family:"Cormorant Garamond",serif;font-size:23px;text-shadow:0 2px 8px #12051e}
-.about-copy p{margin:22px 0;color:#d9c8e8}
+.about{display:grid;grid-template-columns:.88fr 1.12fr;gap:55px;align-items:center}
+.portrait-art{position:relative;min-height:600px;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none}
+.cecilia-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:saturate(.9);mask-image:radial-gradient(ellipse 82% 78% at 48% 42%,black 48%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 82% 78% at 48% 42%,black 48%,transparent 100%)}
+.portrait-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 52%,var(--deep) 100%),linear-gradient(180deg,transparent 60%,var(--deep) 100%);pointer-events:none}
+.portrait-overlay{position:absolute;bottom:25px;left:0;right:0;z-index:2;text-align:center;color:#f9e9c7;font-family:"Cormorant Garamond",serif;font-size:23px;text-shadow:0 2px 8px #12051e}
+.about-copy p{margin:15px 0;color:#d9c8e8;font-size:15px}
+.about-copy h3{font-family:"Cormorant Garamond",serif;font-size:27px;color:var(--gold);font-weight:600;margin:28px 0 8px;line-height:1.15}
 .journey-heading{text-align:center;margin-bottom:35px}
 .journey-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
 .journey-grid>div{padding:30px;border:1px solid #c8a75d66;background:#27173d;border-radius:20px}
@@ -77,4 +78,4 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .modal-panel p{color:#dfcfe9}.modal-note{border-top:1px solid #d3b46c55;padding-top:18px;font-size:12px}
 .site-footer a:hover{color:#e6c995}
 @media(max-width:950px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about{gap:40px}.journey-grid{grid-template-columns:1fr}.section-wrap{padding-left:5%;padding-right:5%}}
-@media(max-width:650px){.site-header{padding:14px 5%}.brand{font-size:27px}.brand small{font-size:8px;letter-spacing:1px}.menu-toggle{display:block;border:0;background:transparent;font-size:22px;color:#f4d88b}.main-nav{display:none;position:absolute;top:75px;left:5%;right:5%;z-index:30;background:#24143a;border:1px solid #d6b66e;border-radius:20px;padding:20px;flex-direction:column;box-shadow:0 15px 40px #0006}.main-nav.open{display:flex}.hero{min-height:650px;padding:70px 5% 90px}.hero h1{font-size:clamp(43px,11vw,55px)}.hero-lead{font-size:21px}.hero-actions{flex-wrap:wrap}.section-wrap{padding:65px 5%}.welcome-text{font-size:29px}.service-grid{grid-template-columns:1fr}.service-card{min-height:auto;padding:26px}.about,.contact{grid-template-columns:1fr}.portrait-art{min-height:330px}.section-heading h2,.about h2,.contact h2,.journey h2{font-size:48px}.contact{margin:0 5% 40px;padding:35px 6%}.quote-band{padding:60px 6%}.modal-panel{padding:28px 23px}.modal-panel h2{font-size:35px}}
+@media(max-width:650px){.site-header{padding:14px 5%}.brand{font-size:27px}.brand small{font-size:8px;letter-spacing:1px}.menu-toggle{display:block;border:0;background:transparent;font-size:22px;color:#f4d88b}.main-nav{display:none;position:absolute;top:75px;left:5%;right:5%;z-index:30;background:#24143a;border:1px solid #d6b66e;border-radius:20px;padding:20px;flex-direction:column;box-shadow:0 15px 40px #0006}.main-nav.open{display:flex}.hero{min-height:650px;padding:70px 5% 90px}.hero h1{font-size:clamp(43px,11vw,55px)}.hero-lead{font-size:21px}.hero-actions{flex-wrap:wrap}.section-wrap{padding:65px 5%}.welcome-text{font-size:29px}.service-grid{grid-template-columns:1fr}.service-card{min-height:auto;padding:26px}.about,.contact{grid-template-columns:1fr}.portrait-art{min-height:390px;max-width:480px;margin:auto}.section-heading h2,.about h2,.contact h2,.journey h2{font-size:48px}.contact{margin:0 5% 40px;padding:35px 6%}.quote-band{padding:60px 6%}.modal-panel{padding:28px 23px}.modal-panel h2{font-size:35px}}
