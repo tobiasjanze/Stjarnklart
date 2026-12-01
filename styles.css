@@ -49,9 +49,9 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .quote-band blockquote{font-family:"Cormorant Garamond",serif;font-size:clamp(28px,4vw,43px);max-width:800px;margin:25px auto;line-height:1.25;color:#f7e9fc}
 .quote-band p{font-size:12px;letter-spacing:3px;color:#e2c47e}
 .about{display:grid;grid-template-columns:.88fr 1.12fr;gap:55px;align-items:center}
-.portrait-art{position:relative;min-height:600px;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none}
-.cecilia-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:saturate(.9);mask-image:radial-gradient(ellipse 82% 78% at 48% 42%,black 48%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 82% 78% at 48% 42%,black 48%,transparent 100%)}
-.portrait-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 52%,var(--deep) 100%),linear-gradient(180deg,transparent 60%,var(--deep) 100%);pointer-events:none}
+.portrait-art{position:relative;min-height:620px;overflow:hidden;background:radial-gradient(ellipse at 48% 40%,#5a367b55 0%,#301b4855 48%,transparent 76%),linear-gradient(180deg,#21113000,#21113022);border:0;border-radius:30px;box-shadow:none}
+.cecilia-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;filter:saturate(.94);mask-image:linear-gradient(to bottom,black 0%,black 72%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 0%,black 72%,transparent 100%)}
+.portrait-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--deep) 100%),linear-gradient(180deg,transparent 52%,var(--deep) 100%);pointer-events:none}
 .portrait-overlay{position:absolute;bottom:25px;left:0;right:0;z-index:2;text-align:center;color:#f9e9c7;font-family:"Cormorant Garamond",serif;font-size:23px;text-shadow:0 2px 8px #12051e}
 .about-copy p{margin:15px 0;color:#d9c8e8;font-size:15px}
 .about-copy h3{font-family:"Cormorant Garamond",serif;font-size:27px;color:var(--gold);font-weight:600;margin:28px 0 8px;line-height:1.15}
