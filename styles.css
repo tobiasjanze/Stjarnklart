@@ -1,8 +1,8 @@
-/* Stjärnklart – tjänsteikonernas innehållspositionering */
+/* Stjärnklart – restored and refined layout */
+
+/* Tjansteikoner: samlad, ren styling */
 .service-card .service-icon{width:96px;height:96px;flex:0 0 96px;display:block;position:relative;overflow:hidden;border-radius:50%;border:2px solid #e8c67b;padding:4px;background:radial-gradient(circle,#382052,#1b102c);box-shadow:0 0 10px #f4d28c88,0 0 22px #d8a95a66;}
-.service-card .service-icon img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:50%;transform:none;}
+.service-card .service-icon img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:50%;}
 .service-card .service-icon:after{content:'';position:absolute;inset:0;border:1px solid #ffe4a0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 8px #ffe6a088;}
-/* Flytta endast bildinnehållet, inte cirkelramen eller kortets layout. */
-.service-card:nth-child(-n+3) .service-icon img{transform:translateY(4px);}
-.service-card:nth-child(n+4) .service-icon img{transform:translateY(-4px);}
-@media(max-width:650px){.service-card:nth-child(-n+3) .service-icon img{transform:translateY(3px);}.service-card:nth-child(n+4) .service-icon img{transform:translateY(-3px);}}
+/* Första tre ikonbilder: flytta bildmotivet uppåt inuti ringen, ringens position är oförändrad. */
+.service-card:nth-child(-n+3) .service-icon img{transform:translateY(-6px);}
