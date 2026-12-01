@@ -38,3 +38,11 @@
 .service-card .service-icon img{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;display:block!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;clip-path:none!important;transform:none!important;filter:drop-shadow(0 0 4px #ffe4a0) drop-shadow(0 0 8px #e8c67b88)!important;}
 .service-card .service-icon:before{content:""!important;position:absolute!important;inset:1px!important;border-radius:50%!important;z-index:2!important;pointer-events:none!important;background:radial-gradient(circle,transparent 58%,#ffe8a055 72%,#fff3c788 84%,transparent 100%)!important;filter:blur(2px)!important;opacity:.85!important;}
 .service-card .service-icon:after{content:""!important;display:block!important;position:absolute!important;inset:0!important;border:2px solid #e8c67b!important;border-radius:50%!important;z-index:3!important;pointer-events:none!important;box-shadow:inset 0 0 12px #ffe6a088,0 0 8px #f5d58b99!important;}
+
+/* Service icon styling — one clean rule set */
+.service-card .service-icon{width:96px;height:96px;flex:0 0 96px;display:block;position:relative;overflow:hidden;border-radius:50%;border:2px solid #e8c67b;padding:4px;background:radial-gradient(circle,#382052,#1b102c);box-shadow:0 0 10px #f4d28c88,0 0 22px #d8a95a66;}
+.service-card .service-icon img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;border-radius:50%;filter:drop-shadow(0 0 4px #ffe4a0);}
+.service-card .service-icon:after{content:'';position:absolute;inset:0;border:1px solid #ffe4a0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 8px #ffe6a088;}
+.service-card:nth-child(-n+3) .service-icon{transform:translateY(-8px);}
+.service-card:nth-child(n+4) .service-icon{transform:translateY(8px);}
+@media(max-width:650px){.service-card:nth-child(-n+3) .service-icon{transform:translateY(-5px)}.service-card:nth-child(n+4) .service-icon{transform:translateY(5px)}}
