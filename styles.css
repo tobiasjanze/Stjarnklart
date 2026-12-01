@@ -48,8 +48,8 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .quote-stars{color:#d8b98a;letter-spacing:8px}
 .quote-band blockquote{font-family:"Cormorant Garamond",serif;font-size:clamp(28px,4vw,43px);max-width:800px;margin:25px auto;line-height:1.25;color:#f7e9fc}
 .quote-band p{font-size:12px;letter-spacing:3px;color:#e2c47e}
-.about{display:grid;grid-template-columns:.88fr 1.12fr;gap:55px;align-items:center}
-.portrait-art{position:relative;min-height:680px;overflow:hidden;border-radius:32px;background:radial-gradient(ellipse at 50% 40%,#60407e 0%,#321d4b 52%,#160d29 100%);border:1px solid #d6b66e55;box-shadow:0 24px 60px #08051055,0 0 35px #b58be422;isolation:isolate}
+.about{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:55px;align-items:start}
+.portrait-art{position:relative;min-height:0;aspect-ratio:4/5;overflow:hidden;border-radius:32px;background:radial-gradient(ellipse at 50% 40%,#60407e 0%,#321d4b 52%,#160d29 100%);border:1px solid #d6b66e55;box-shadow:0 24px 60px #08051055,0 0 35px #b58be422;isolation:isolate}
 .cecilia-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;display:block;filter:saturate(.98);z-index:0}
 .portrait-art:before{content:"";position:absolute;inset:12px;border:1px solid #e8c67b66;border-radius:24px;pointer-events:none;z-index:2}
 .portrait-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 65%,#160d2912 75%,#160d2933 100%);pointer-events:none;z-index:1}
@@ -89,3 +89,10 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .portrait-art:before{animation:portraitGoldShimmer 4.5s ease-in-out infinite;}
 @media(max-width:650px){.about{display:flex;flex-direction:column;align-items:stretch;gap:32px}.portrait-art{display:block;width:100%;height:auto;min-height:0;aspect-ratio:1/1;max-width:none;overflow:hidden;margin:0 auto;border-radius:26px}.cecilia-portrait{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;object-position:center;background:radial-gradient(ellipse at center,#3a2456 0%,#1d1030 72%,#160d29 100%)}.portrait-art:before{inset:7px;border-radius:20px}.about-copy{width:100%;}.about-copy h2{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.portrait-art:before{animation:none}}
+
+/* Responsive portrait placement: avoid vertical centering against the tall copy column */
+.about{align-items:start}
+.portrait-art{height:auto;min-height:0;aspect-ratio:4/5;width:100%;}
+.cecilia-portrait{object-fit:contain;}
+@media(max-width:1100px){.about{grid-template-columns:1fr;gap:36px}.portrait-art{width:min(100%,520px);margin:0 auto;aspect-ratio:4/5}.about-copy{width:100%;}}
+@media(min-width:1101px){.about{grid-template-columns:minmax(360px,.9fr) minmax(0,1.1fr);gap:64px}.portrait-art{max-width:520px;aspect-ratio:4/5;min-height:0;}}
