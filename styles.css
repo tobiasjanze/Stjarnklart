@@ -5,3 +5,9 @@
 .service-icon{width:82px;height:82px;flex:0 0 82px;overflow:hidden;padding:0;background:#281640;border:2px solid #e8c67b;border-radius:50%;box-shadow:0 0 18px #d5ad6733;position:relative;display:block;}
 .service-icon img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;}
 .service-icon:after{content:"";position:absolute;inset:0;border:2px solid #e8c67b;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 8px #f4d28c55;}
+
+/* Definitive fix: show the uploaded icon artwork as-is, not crop it into a second circle */
+.service-card .service-icon{width:96px;height:96px;flex:0 0 96px;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;}
+.service-card .service-icon img{position:static;inset:auto;width:100%;height:100%;object-fit:contain;object-position:center;display:block;border-radius:0;clip-path:none;filter:drop-shadow(0 0 6px #f4d28c55);}
+.service-card .service-icon:after{content:none;display:none;}
+.service-card .service-icon svg{display:none;}
