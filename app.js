@@ -1,8 +1,7 @@
 // Stjärnklart - Supabase-konfiguration.
-// Lägg in projektets URL och PUBLICERBARA (anon/publishable) nyckel nedan.
-// Lägg aldrig in service_role eller andra hemliga nycklar i en webbplats.
-const SUPABASE_URL = "KListra_IN_SUPABASE_URL_HAR";
-const SUPABASE_PUBLISHABLE_KEY = "KListra_IN_SUPABASE_PUBLISHABLE_KEY_HAR";
+// Publishable key är avsedd för webbläsaren. Säkerheten ska hanteras via RLS.
+const SUPABASE_URL = "https://daimfxuhwloqatpmzpwf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s_M97rrCR54bApeYG7ESmQ_4hsFA0St";
 
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
@@ -21,8 +20,8 @@ const status = document.getElementById("form-status");
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   status.textContent = "";
-  if (!window.supabase || SUPABASE_URL.startsWith("KListra") || SUPABASE_PUBLISHABLE_KEY.startsWith("KListra")) {
-    status.textContent = "Formuläret är ännu inte kopplat till databasen. Vi slutför kopplingen i nästa steg.";
+  if (!window.supabase) {
+    status.textContent = "Formuläret är inte tillgängligt just nu. Försök igen senare.";
     return;
   }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
