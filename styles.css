@@ -105,3 +105,9 @@ a{color:inherit;text-decoration:none}button{font-family:inherit}
 .portrait-art{padding:0!important;overflow:hidden!important;background:#160d29!important;}
 .cecilia-portrait{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 42%!important;border-radius:inherit!important;background:none!important;}
 @media(max-width:650px){.portrait-art{aspect-ratio:1/1!important}.cecilia-portrait{object-position:center 42%!important}}
+
+
+/* Precise portrait crop: remove the flat purple strip at the top without changing the frame */
+.portrait-art{aspect-ratio:4/5!important;}
+.cecilia-portrait{object-fit:cover!important;object-position:center 26%!important;transform:scale(1.07)!important;}
+@media(max-width:650px){.portrait-art{aspect-ratio:1/1!important}.cecilia-portrait{object-position:center 26%!important;transform:scale(1.07)!important;}}
