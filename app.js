@@ -1,54 +1,17 @@
-// Stjärnklart - Supabase-konfiguration.
-// Publishable key är avsedd för webbläsaren. Säkerheten ska hanteras via RLS.
-const SUPABASE_URL = "https://daimfxuhwloqatpmzpwf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s_M97rrCR54bApeYG7ESmQ_4hsFA0St";
-
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
-
-const menuToggle = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".main-nav");
-menuToggle?.addEventListener("click", () => {
-  const open = nav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-});
-nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => nav.classList.remove("open")));
-
-const form = document.getElementById("contact-form");
-const status = document.getElementById("form-status");
-
-form?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  status.textContent = "";
-  if (!window.supabase) {
-    status.textContent = "Formuläret är inte tillgängligt just nu. Försök igen senare.";
-    return;
-  }
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const values = Object.fromEntries(new FormData(form).entries());
-  const payload = {
-    name: values.name.trim(),
-    email: values.email.trim(),
-    service: values.service || null,
-    message: values.message.trim()
-  };
-  if (!payload.name || !payload.email || !payload.message) {
-    status.textContent = "Fyll i namn, e-post och meddelande.";
-    return;
-  }
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  button.textContent = "Skickar...";
-  try {
-    const { error } = await client.from("contact_requests").insert(payload);
-    if (error) throw error;
-    status.textContent = "Tack! Din förfrågan har skickats.";
-    form.reset();
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Det gick inte att skicka just nu. Försök igen senare.";
-  } finally {
-    button.disabled = false;
-    button.innerHTML = "Skicka förfrågan <span>↗</span>";
-  }
-});
+// Stjärnklart – interaktioner, tjänstepresentationer och mobilmeny
+const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
+const toggle=document.querySelector(".menu-toggle"),nav=document.querySelector(".main-nav");
+toggle?.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
+nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+const services={
+ aura:{title:"Auraläsning / målning",symbol:"◈",body:"<p>En intuitiv auraläsning och målning är ett personligt möte där färger, symboler och intryck får ta form. Målningen kan bli en bild att återvända till och reflektera över.</p><h3>Så kan mötet gå till</h3><p>Vi börjar med en stunds samtal och låter läsningen och det kreativa uttrycket växa fram i lugn takt. Innehållet är personligt och kan variera från gång till gång.</p><p><strong>För dig som:</strong> är nyfiken på symbolik, färger, intuition och personlig reflektion.</p>"},
+ chakra:{title:"Chakrabalansering med pendel",symbol:"✺",body:"<p>En chakrabalansering med pendel är en andlig och intuitiv stund med fokus på chakrasystemets symboliska betydelse och upplevelsen av balans.</p><h3>Vad händer under sessionen?</h3><p>Vi går igenom chakrapunkterna med pendel och använder arbetet som ett tillfälle till stillhet, uppmärksamhet och reflektion. Det är en komplementär, andlig upplevelse och inte medicinsk behandling.</p><p><strong>För dig som:</strong> vill utforska chakran och skapa en stund för dig själv.</p>"},
+ sittning:{title:"Kontakt med andra sidan / sittning",symbol:"♧",body:"<p>En medial sittning är ett personligt möte där jag arbetar intuitivt med de intryck och budskap jag upplever. Målet är att mötet ska kännas respektfullt, varsamt och tryggt.</p><h3>Inför sittningen</h3><p>Du behöver inte förbereda särskilda frågor eller ha några förväntningar. Vi låter samtalet ta sin form och du får själv avgöra vad som känns meningsfullt.</p><p>Mediala upplevelser är personliga och kan inte garanteras.</p>"},
+ budskap:{title:"Budskap från änglar, kraftdjur, tidigare liv och andra sidan",symbol:"✧",body:"<p>Här utforskar vi intuitiva och spirituella perspektiv genom symboler, bilder och budskap som kan upplevas förmedlade från änglar, kraftdjur eller andra andliga sammanhang.</p><h3>En stund för nyfikenhet</h3><p>Vi tar avstamp i det som väcker din nyfikenhet och använder upplevelsen för reflektion, inspiration och personlig mening.</p><p>Detta är ett spirituellt arbetssätt och tolkningarna är subjektiva.</p>"},
+ kort:{title:"Medial vägledning med kort",symbol:"✦",body:"<p>Kortvägledning använder kortens bilder, symboler och teman som utgångspunkt för ett samtal och intuitiv reflektion.</p><h3>Vad kan du ta med dig?</h3><p>Vi tittar på kortens budskap och symbolik och utforskar vilka perspektiv eller frågor de väcker hos dig. Du behöver inte kunna något om kort i förväg.</p><p><strong>För dig som:</strong> vill få nya infallsvinklar, inspiration eller en stund för eftertanke.</p>"},
+ djur:{title:"Djurkommunikation",symbol:"♡",body:"<p>Djurkommunikation är en intuitiv och spirituell metod där jag försöker uppmärksamma intryck, känslor och bilder i mötet med ditt djur.</p><h3>Med respekt för djuret</h3><p>Vi använder upplevelsen som ett komplement för reflektion kring relationen till djuret. Den ersätter inte veterinärundersökning, beteendeutredning eller annan professionell hjälp.</p><p>Intrycken är subjektiva och kan inte garanteras vara djurets faktiska tankar eller behov.</p>"}
+};
+const modal=document.getElementById("service-modal"),title=document.getElementById("modal-title"),body=document.getElementById("modal-body"),symbol=document.getElementById("modal-symbol");
+function closeModal(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
+document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>{const s=services[btn.dataset.open];if(!s)return;title.textContent=s.title;body.innerHTML=s.body;symbol.textContent=s.symbol;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";modal.querySelector(".modal-close").focus();}));
+modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",closeModal));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
