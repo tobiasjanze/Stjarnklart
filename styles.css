@@ -259,3 +259,11 @@ body{line-height:1.7;}
   .story-ending-ornament{margin-bottom:14px;}
   .story-ending-copy .story-ending-signature{text-align:center;}
 }
+
+
+/* Final safeguard: the old three-card "Min väg" block is no longer part of the page */
+.journey.section-wrap,
+.journey-heading,
+.journey-grid{
+  display:none !important;
+}
