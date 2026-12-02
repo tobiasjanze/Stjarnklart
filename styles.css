@@ -215,3 +215,47 @@ body{line-height:1.7;}
   .story-ending-copy h2{font-size:clamp(39px,10vw,48px);}
   .story-ending-copy>p:not(.eyebrow){font-size:16px;text-align:left;}
 }
+
+
+/* A softer, more personal final note in Cecilia's story */
+.story-ending{
+  position:relative;
+  isolation:isolate;
+}
+.story-ending::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:8% 0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 78% 48%,rgba(128,82,158,.13),transparent 58%);
+}
+.story-ending-ornament{
+  color:#e8c67b;
+  font-size:19px;
+  letter-spacing:3px;
+  margin:0 0 18px;
+  text-shadow:0 0 16px rgba(232,198,123,.22);
+}
+.story-ending-copy .eyebrow{margin-bottom:10px;}
+.story-ending-copy h2{margin-top:8px;}
+.story-ending-copy>p:not(.eyebrow){
+  max-width:540px;
+}
+.story-ending-copy .story-ending-signature{
+  color:#f0d18a;
+  font-family:"Cormorant Garamond",serif;
+  font-size:20px;
+  line-height:1.35;
+  margin:4px 0 24px;
+}
+.story-ending-signature span{
+  display:inline-block;
+  font-size:30px;
+  font-style:italic;
+  margin-top:2px;
+}
+@media(max-width:760px){
+  .story-ending-ornament{margin-bottom:14px;}
+  .story-ending-copy .story-ending-signature{text-align:center;}
+}
