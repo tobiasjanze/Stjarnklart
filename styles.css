@@ -267,3 +267,63 @@ body{line-height:1.7;}
 .journey-grid{
   display:none !important;
 }
+
+
+/* Calm custom pull-to-refresh — replaces Safari's harsh rubber-band gesture */
+html, body {
+  overscroll-behavior-y: none;
+}
+.pull-refresh-indicator {
+  position: fixed;
+  z-index: 1000;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 18px;
+  min-height: 48px;
+  max-width: calc(100vw - 32px);
+  border: 1px solid rgba(232,198,123,.72);
+  border-radius: 999px;
+  color: #f5e8c5;
+  background: rgba(31,18,48,.94);
+  box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 18px rgba(232,198,123,.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font: 500 13px "DM Sans", sans-serif;
+  letter-spacing: .2px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%,-150%);
+  transition: transform .24s ease, opacity .2s ease, border-color .2s ease;
+}
+.pull-refresh-indicator.is-visible {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+.pull-refresh-indicator.is-ready {
+  border-color: #f4d58c;
+  box-shadow: 0 8px 30px rgba(0,0,0,.3), 0 0 22px rgba(232,198,123,.22);
+}
+.pull-refresh-spinner {
+  display: inline-block;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(232,198,123,.28);
+  border-top-color: #f1d38e;
+  border-right-color: #f1d38e;
+  border-radius: 50%;
+  transition: transform .08s linear;
+}
+.pull-refresh-indicator.is-loading .pull-refresh-spinner {
+  animation: stjarnklartRefreshSpin .85s linear infinite;
+}
+@keyframes stjarnklartRefreshSpin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh-indicator { transition: none; }
+  .pull-refresh-indicator.is-loading .pull-refresh-spinner { animation-duration: 1.8s; }
+}
