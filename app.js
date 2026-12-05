@@ -15,3 +15,100 @@ const modal=document.getElementById("service-modal"),title=document.getElementBy
 function closeModal(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
 document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>{const s=services[btn.dataset.open];if(!s)return;title.textContent=s.title;body.innerHTML=s.body;symbol.textContent=s.symbol;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";modal.querySelector(".modal-close").focus();}));
 modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",closeModal));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
+
+
+// Mjuk, egen pull-to-refresh för Safari och andra touchwebbläsare.
+// Den fångar bara nedåtdrag när sidan redan står allra högst upp.
+(() => {
+  if (!("ontouchstart" in window)) return;
+
+  let startY = 0;
+  let pullDistance = 0;
+  let tracking = false;
+  let refreshing = false;
+  const threshold = 82;
+  const maxPull = 118;
+
+  const indicator = document.createElement("div");
+  indicator.className = "pull-refresh-indicator";
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-live", "polite");
+  indicator.innerHTML = '<span class="pull-refresh-spinner" aria-hidden="true"></span><span class="pull-refresh-label">Dra ned för att uppdatera</span>';
+  document.body.appendChild(indicator);
+
+  const label = indicator.querySelector(".pull-refresh-label");
+  const spinner = indicator.querySelector(".pull-refresh-spinner");
+
+  function hideIndicator() {
+    indicator.classList.remove("is-visible", "is-ready", "is-loading");
+    indicator.style.setProperty("--pull-progress", "0");
+    label.textContent = "Dra ned för att uppdatera";
+  }
+
+  document.addEventListener("touchstart", (event) => {
+    if (refreshing || event.touches.length !== 1 || window.scrollY > 1) {
+      tracking = false;
+      return;
+    }
+    startY = event.touches[0].clientY;
+    pullDistance = 0;
+    tracking = true;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (event) => {
+    if (!tracking || refreshing || event.touches.length !== 1) return;
+
+    const distance = event.touches[0].clientY - startY;
+    if (distance <= 0) {
+      tracking = false;
+      hideIndicator();
+      return;
+    }
+    if (window.scrollY > 1) {
+      tracking = false;
+      hideIndicator();
+      return;
+    }
+
+    // Stoppar Safaris egen elastiska sidneddragning medan vår gest pågår.
+    event.preventDefault();
+    pullDistance = Math.min(distance, maxPull);
+    indicator.classList.add("is-visible");
+    indicator.style.setProperty("--pull-progress", String(pullDistance / threshold));
+    spinner.style.transform = "rotate(" + (pullDistance * 3) + "deg)";
+
+    if (pullDistance >= threshold) {
+      indicator.classList.add("is-ready");
+      label.textContent = "Släpp för att uppdatera";
+    } else {
+      indicator.classList.remove("is-ready");
+      label.textContent = "Dra ned för att uppdatera";
+    }
+  }, { passive: false });
+
+  function finishPull() {
+    if (!tracking) return;
+    tracking = false;
+
+    if (pullDistance >= threshold && !refreshing) {
+      refreshing = true;
+      indicator.classList.remove("is-ready");
+      indicator.classList.add("is-visible", "is-loading");
+      label.textContent = "Uppdaterar Stjärnklart…";
+      // Ge indikatorn tid att visas innan sidan laddas om.
+      window.setTimeout(() => {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        window.scrollTo(0, 0);
+        window.location.reload();
+      }, 420);
+    } else {
+      hideIndicator();
+    }
+  }
+
+  document.addEventListener("touchend", finishPull, { passive: true });
+  document.addEventListener("touchcancel", () => {
+    tracking = false;
+    if (!refreshing) hideIndicator();
+  }, { passive: true });
+})();
