@@ -1,4 +1,29 @@
 // Stjärnklart – interaktioner, tjänstepresentationer och mobilmeny
+
+// Safari can restore the old scroll position after a reload even if scrollTo(0, 0)
+// ran just before location.reload(). A one-use session marker makes the new
+// document explicitly start at the top after the browser has finished restoring.
+(() => {
+  let cameFromPullRefresh = false;
+  try {
+    cameFromPullRefresh = sessionStorage.getItem("stjarnklart-pull-refresh") === "top";
+    if (cameFromPullRefresh) sessionStorage.removeItem("stjarnklart-pull-refresh");
+  } catch (_) {}
+
+  if (!cameFromPullRefresh) return;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  const pinToTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  pinToTop();
+  window.addEventListener("pageshow", pinToTop, { once: true });
+  requestAnimationFrame(() => {
+    pinToTop();
+    requestAnimationFrame(pinToTop);
+  });
+  window.setTimeout(pinToTop, 80);
+  window.setTimeout(pinToTop, 240);
+})();
+
 const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
 const toggle=document.querySelector(".menu-toggle"),nav=document.querySelector(".main-nav");
 toggle?.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
@@ -97,8 +122,19 @@ modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",
       label.textContent = "Uppdaterar Stjärnklart…";
       // Ge indikatorn tid att visas innan sidan laddas om.
       window.setTimeout(() => {
-        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-        window.scrollTo(0, 0);
+        // Mark this reload so Safari cannot restore the previous scroll position.
+        try {
+          sessionStorage.setItem("stjarnklart-pull-refresh", "top");
+        } catch (_) {}
+
+        // Remove an old in-page anchor (#tjanster, #om, etc.) that could
+        // otherwise make Safari jump back down after the document reloads.
+        try {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        } catch (_) {}
+
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         window.location.reload();
       }, 420);
     } else {
