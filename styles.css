@@ -589,3 +589,89 @@ html, body {
   .contact-intro.is-direct-booking{text-align:center;}
   .contact-intro.is-direct-booking h2{font-size:clamp(30px,8vw,42px);}
 }
+
+
+/* Administrationsöversikt: tydlig status och expanderbara förfrågningskort */
+.admin-inbox-heading{
+  padding:22px 24px;
+  border:1px solid #d6b66e66;
+  border-radius:18px;
+  background:#1b102c;
+  transition:background .2s ease,border-color .2s ease;
+}
+.admin-inbox-heading.has-new-requests{
+  background:#8b672b;
+  border-color:#f0d18a;
+}
+.admin-inbox-heading.all-requests-read{
+  background:#245d43;
+  border-color:#70b58b;
+}
+.admin-inbox-heading h1,
+.admin-inbox-heading .eyebrow,
+.admin-inbox-heading .muted{color:#fff!important}
+.admin-new-summary{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:18px;
+  color:#fff;
+  font-weight:600;
+}
+.admin-new-number{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:42px;
+  height:42px;
+  padding:0 10px;
+  border-radius:50px;
+  background:#fff;
+  color:#251633!important;
+  font-size:21px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.admin-request{padding:0;overflow:hidden}
+.admin-request-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  width:100%;
+  padding:18px 20px;
+  border:0;
+  background:transparent;
+  color:#fff;
+  text-align:left;
+  cursor:pointer;
+}
+.admin-request-summary-main{display:grid;gap:5px;min-width:0}
+.admin-request-service{font-size:19px;font-weight:650;color:#f0d18a;overflow-wrap:anywhere}
+.admin-request-summary-side{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.admin-pill-new{background:#fff;color:#24152f;font-weight:800;letter-spacing:.04em}
+.admin-expand-indicator{font-size:13px;color:#e8d5a5;text-decoration:underline}
+.admin-request-expanded{padding:4px 20px 20px;border-top:1px solid #d6b66e44}
+.admin-request-expanded[hidden]{display:none!important}
+.admin-request-person{font:600 23px "Cormorant Garamond",serif;color:#f0d18a;margin:16px 0 8px}
+.admin-request-controls{align-items:center}
+.admin-mark-read{
+  border:1px solid #f0d18a;
+  border-radius:999px;
+  padding:10px 16px;
+  background:#f0d18a;
+  color:#24152f;
+  font-weight:700;
+  cursor:pointer;
+}
+.admin-mark-read:disabled{opacity:.55;cursor:wait}
+.admin-request.is-new{border-color:#f0d18a}
+.admin-request.is-expanded{box-shadow:0 0 0 1px #f0d18a55}
+@media(max-width:600px){
+  .admin-inbox-heading{padding:18px}
+  .admin-request-summary{padding:16px;align-items:flex-start}
+  .admin-request-summary-side{gap:7px;flex-direction:column;align-items:flex-end}
+  .admin-request-service{font-size:17px}
+  .admin-request-expanded{padding:4px 16px 18px}
+  .admin-request-details{flex-direction:column;gap:8px}
+}
