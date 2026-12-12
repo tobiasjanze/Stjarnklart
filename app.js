@@ -62,7 +62,8 @@ modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",
   if (!form || !serviceSelect || !serviceField || !directChoice) return;
 
   document.querySelectorAll("[data-book-service]").forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", event => {
+      event.preventDefault();
       const serviceName = button.dataset.bookService;
       const option = Array.from(serviceSelect.options).find(item => item.value === serviceName);
       if (!option || (option.hasAttribute("data-december-only") && new Date().getMonth() !== 11)) return;
