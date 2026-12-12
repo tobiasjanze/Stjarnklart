@@ -1,22 +1,42 @@
 # Stjärnklart
 
-En statisk, responsiv webbplats för Cecilia, publicerad via GitHub Pages och kopplad till ett separat Supabase-projekt.
+Responsiv webbplats för Cecilia, publicerad med GitHub Pages och kopplad till det separata Supabase-projektet Stjärnklart.
 
-## Struktur
-- `index.html`: webbplats
-- `styles.css`: utseende
-- `app.js`: formulär och Supabase-klient
-- `supabase/schema.sql`: databasens startstruktur
+## Supabase – engångsinställning
 
-## Supabase
-1. I det separata Supabase-projektet Stjärnklart, öppna SQL Editor.
-2. Kör innehållet i `supabase/schema.sql`.
-3. Hämta projektets URL och publishable/anon key.
-4. Lägg projektets URL och publishable/anon-nyckel i konstanterna `STJARNKLART_SUPABASE_URL` och `STJARNKLART_SUPABASE_KEY` i `app.js`.
-5. Använd aldrig service_role-nyckeln i den publicerade webbplatsen.
+1. Öppna Supabase-projektet Stjärnklart: `https://daimfxuhwloqatpmzpwf.supabase.co`. Kontrollera att det inte är BRF-projektet.
+2. Öppna **SQL Editor** och kör hela `supabase/schema.sql`.
+3. Öppna **Project Settings → API** och kopiera projektets **publishable key** (eller äldre anon/public key). Använd aldrig secret eller service_role key.
+4. Öppna `supabase-config.js` i GitHub och ersätt texten `KListra_IN_SUPABASE_PUBLISHABLE_ELLER_ANON_KEY_HÄR` med den publika nyckeln. Spara filen.
+5. Öppna **Authentication → Sign In / Providers** och se till att publik sign-up är avstängd. Administratörskonton ska skapas manuellt.
+6. Under **Authentication → URL Configuration**, sätt Site URL till `https://tobiasjanze.github.io` och lägg till `https://tobiasjanze.github.io/admin.html` som Redirect URL.
 
-## GitHub Pages
-Webbplatsen är byggd utan build-steg och kan publiceras direkt från repositoryt. GitHub Pages kräver att publiceringsinställningarna aktiveras. På GitHub Free är Pages normalt tillgängligt för publika repositories; repositoryt är nu privat och behöver därför göras publikt (om du använder Free) innan publicering, efter att du godkänt att koden blir offentlig.
+## Skapa första administratören
+
+1. I Supabase: **Authentication → Users → Add user**. Skapa Cecilias konto med hennes e-postadress och ett starkt lösenord. Skicka inte lösenordet till någon.
+2. Kopiera användarens UUID från Auth → Users.
+3. Kör i SQL Editor (ersätt e-postadressen):
+   
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users
+   where lower(email) = lower('CECILIAS_EPOST_HÄR')
+   on conflict (user_id) do nothing;
+   ```
+
+Endast användare som finns i `admin_users` kan läsa bokningsförfrågningar. Det går att lägga till fler administratörer genom samma steg.
+
+## Administration
+
+- Diskret länk **Administratör** finns i sidfoten på hemsidan.
+- Administrationssidan: `https://tobiasjanze.github.io/admin.html`.
+- Inloggning sker med Supabase Auth. Sessionen sparas säkert av Supabase-klienten och kan avslutas med Logga ut.
+- Administratören kan läsa förfrågningar och ändra status: Ny, Läst, Besvarad eller Avslutad.
+- Återställning av lösenord hanteras via Supabase Auth.
 
 ## Säkerhet
-RLS är aktiverat på kontakt-tabellen. Den publika policyn tillåter enbart insert med enkla valideringsgränser. Besökare kan inte läsa kontaktförfrågningar. Administrativ åtkomst byggs separat.
+
+- RLS är aktiverat på både boknings- och admin-tabeller.
+- Besökare kan endast skicka förfrågningar, aldrig läsa dem.
+- Adminbehörighet kontrolleras på serversidan via `is_stjarnklart_admin()` och RLS – inte bara genom att dölja en sida.
+- Lägg aldrig en service_role/secret key i GitHub eller i webbläsarkod.
