@@ -452,3 +452,79 @@ html, body {
   color:#f0d18a;
   font-weight:600;
 }
+
+
+/* Slutlig responsiv modal: inget horisontellt spill, innehållet hålls i samma fönster */
+.service-modal{
+  padding:12px !important;
+  box-sizing:border-box;
+}
+.modal-panel{
+  box-sizing:border-box !important;
+  width:min(680px, calc(100vw - 24px)) !important;
+  max-width:680px !important;
+  max-height:calc(100dvh - 24px) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  padding:clamp(18px, 4vw, 34px) !important;
+}
+#modal-body{
+  display:block !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow:visible !important;
+}
+#modal-body *{
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}
+#modal-body p,
+#modal-body h3,
+#modal-body ul{
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+}
+#modal-body ul{
+  padding-left:22px;
+}
+.modal-actions{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  flex-wrap:nowrap !important;
+  width:100%;
+  margin-top:20px !important;
+}
+.modal-actions .service-book-button,
+.modal-actions .modal-action-close{
+  flex:0 0 116px !important;
+  width:116px !important;
+  min-width:116px !important;
+  max-width:116px !important;
+  height:44px !important;
+  min-height:44px !important;
+  margin:0 !important;
+  padding:0 12px !important;
+  font-size:14px !important;
+  letter-spacing:normal !important;
+}
+.modal-note{
+  margin:18px 0 0 !important;
+  padding-top:14px !important;
+}
+@media(max-width:650px){
+  .service-modal{padding:8px !important;}
+  .modal-panel{
+    width:calc(100vw - 16px) !important;
+    max-height:calc(100dvh - 16px) !important;
+    padding:22px 18px !important;
+    border-radius:20px !important;
+  }
+  .modal-panel h2{font-size:32px !important;}
+  #modal-body p,#modal-body li{font-size:15px;line-height:1.55;}
+}
