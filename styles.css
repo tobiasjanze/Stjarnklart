@@ -389,3 +389,7 @@ html, body {
 .admin-pill{display:inline-flex;padding:5px 10px;border-radius:20px;background:#49345e;color:#f4dfae;font-size:12px}.admin-empty{padding:32px;text-align:center;color:#c5b5d7;border:1px dashed #d6b66e66;border-radius:16px}
 .admin-hidden{display:none!important}.admin-footer{text-align:center;padding:24px;color:#a998b8;font-size:12px}
 @media(max-width:600px){.admin-main{padding:34px 5% 70px}.admin-title-row{align-items:flex-start;flex-direction:column}.admin-request-head{flex-direction:column}.admin-login-panel{margin:18px auto}}
+
+/* Diskret administratörsknapp i sidfoten */
+.site-footer .footer-links .admin-login-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border:1px solid rgba(214,182,110,.48);border-radius:999px;color:#d8bd83!important;font-size:12px!important;letter-spacing:.35px;text-decoration:none;opacity:.82;transition:background .2s ease,border-color .2s ease,opacity .2s ease;}
+.site-footer .footer-links .admin-login-link:hover,.site-footer .footer-links .admin-login-link:focus-visible{opacity:1;background:rgba(214,182,110,.10);border-color:#d8bd83;color:#f0d18a!important;outline:none;}
