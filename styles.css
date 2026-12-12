@@ -528,3 +528,25 @@ html, body {
   .modal-panel h2{font-size:32px !important;}
   #modal-body p,#modal-body li{font-size:15px;line-height:1.55;}
 }
+
+
+/* Tjänstemodalen har exakt två synliga åtgärdsknappar */
+.modal-actions{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  flex-wrap:wrap !important;
+}
+.modal-actions > button{
+  flex:0 0 116px !important;
+  width:116px !important;
+  min-width:116px !important;
+  max-width:116px !important;
+  height:44px !important;
+  min-height:44px !important;
+  margin:0 !important;
+  padding:0 12px !important;
+  font-size:14px !important;
+  letter-spacing:normal !important;
+}
