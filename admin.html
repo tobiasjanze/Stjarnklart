@@ -15,16 +15,8 @@
 <form id="admin-login-form" class="admin-login-form">
 <label>E-postadress<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="Din e-postadress"></label>
 <label>Lösenord<input name="password" type="password" autocomplete="current-password" required></label>
-<div class="admin-login-actions"><button class="button button-gold" type="submit">Logga in</button><button class="admin-quiet-button" id="admin-reset-password" type="button">Glömt lösenordet?</button></div>
+<div class="admin-login-actions"><button class="button button-gold" type="submit">Logga in</button></div>
 </form><p class="admin-message" id="admin-login-message" role="status" aria-live="polite"></p>
-</section>
-<section id="admin-recovery" class="admin-panel admin-login-panel admin-hidden">
-<p class="eyebrow">Kontosäkerhet</p><h1>Välj ett nytt lösenord</h1>
-<form id="admin-recovery-form" class="admin-login-form">
-<label>Nytt lösenord<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
-<label>Upprepa lösenordet<input name="confirm" type="password" minlength="10" autocomplete="new-password" required></label>
-<button class="button button-gold" type="submit">Spara nytt lösenord</button>
-</form><p class="admin-message" id="admin-recovery-message" role="status" aria-live="polite"></p>
 </section>
 <section id="admin-inbox" class="admin-hidden">
 <div class="admin-title-row"><div><p class="eyebrow">Stjärnklart · Privat</p><h1>Mina förfrågningar</h1><p class="muted">Här samlas inkomna boknings- och kontaktförfrågningar.</p></div><button class="button button-gold" id="admin-logout" type="button">Logga ut</button></div>
