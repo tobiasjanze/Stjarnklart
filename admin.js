@@ -2,11 +2,14 @@
   const cfg=window.STJARNKLART_CONFIG||{};
   const login=document.getElementById("admin-login"),inbox=document.getElementById("admin-inbox");
   const form=document.getElementById("admin-login-form"),loginMsg=document.getElementById("admin-login-message");
+  const recovery=document.getElementById("admin-recovery"),recoveryForm=document.getElementById("admin-recovery-form"),recoveryMsg=document.getElementById("admin-recovery-message");
+  let recoveryMode=false;
   const inboxMsg=document.getElementById("admin-inbox-message"),list=document.getElementById("admin-request-list");
   const filter=document.getElementById("admin-filter"),count=document.getElementById("admin-count");
   const say=(el,msg,error=false)=>{el.textContent=msg;el.classList.toggle("error",error);};
-  const showLogin=msg=>{login.classList.remove("admin-hidden");inbox.classList.add("admin-hidden");if(msg!==undefined)say(loginMsg,msg);};
-  const showInbox=()=>{login.classList.add("admin-hidden");inbox.classList.remove("admin-hidden");};
+  const showLogin=msg=>{recoveryMode=false;recovery?.classList.add("admin-hidden");login.classList.remove("admin-hidden");inbox.classList.add("admin-hidden");if(msg!==undefined)say(loginMsg,msg);};
+  const showRecovery=()=>{recoveryMode=true;login.classList.add("admin-hidden");inbox.classList.add("admin-hidden");recovery.classList.remove("admin-hidden");say(recoveryMsg,"Välj ett nytt lösenord för ditt konto.");};
+  const showInbox=()=>{recoveryMode=false;recovery?.classList.add("admin-hidden");login.classList.add("admin-hidden");inbox.classList.remove("admin-hidden");};
   if(!window.supabase?.createClient||!cfg.url||!cfg.publishableKey||cfg.publishableKey.startsWith("KListra_")){
     say(loginMsg,"Supabase-nyckeln saknas. Lägg in projektets publika nyckel i supabase-config.js.",true);
     form.querySelector('button[type="submit"]').disabled=true;return;
@@ -37,6 +40,17 @@
     }
     await checkAdmin();
   });
+  recoveryForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const password=recoveryForm.elements.password.value;
+    const confirm=recoveryForm.elements.confirmPassword.value;
+    if(password.length<8){say(recoveryMsg,"Lösenordet måste innehålla minst 8 tecken.",true);return;}
+    if(password!==confirm){say(recoveryMsg,"Lösenorden stämmer inte överens.",true);return;}
+    const btn=recoveryForm.querySelector('button[type="submit"]');btn.disabled=true;say(recoveryMsg,"Sparar det nya lösenordet…");
+    const {error}=await db.auth.updateUser({password});btn.disabled=false;
+    if(error){console.error("Stjärnklart password recovery:",error);say(recoveryMsg,"Det gick inte att spara lösenordet. Öppna den senaste återställningslänken igen och försök på nytt.",true);return;}
+    await db.auth.signOut();recoveryForm.reset();showLogin("Ditt nya lösenord är sparat. Du kan nu logga in.");
+  });
   document.getElementById("admin-logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Du är nu utloggad.");});
   document.getElementById("admin-refresh").addEventListener("click",loadRequests);filter.addEventListener("change",loadRequests);
 
@@ -65,6 +79,9 @@
     if(!data.length){list.append(el("p","admin-empty","Här finns inga förfrågningar ännu."));say(inboxMsg,"");return;}
     data.forEach(item=>list.append(render(item)));say(inboxMsg,"");
   }
-  db.auth.getSession().then(({data})=>data.session?checkAdmin():showLogin(""));
-  db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
+  db.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){showRecovery();return;}
+    if(!session&&!recoveryMode)showLogin();
+  });
+  db.auth.getSession().then(({data})=>{if(data.session&&!recoveryMode)checkAdmin();else if(!recoveryMode)showLogin("");});
 })();
