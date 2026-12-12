@@ -327,3 +327,45 @@ html, body {
   .pull-refresh-indicator { transition: none; }
   .pull-refresh-indicator.is-loading .pull-refresh-spinner { animation-duration: 1.8s; }
 }
+
+
+/* Stjärnklart contact and booking form — warm, personal and responsive */
+.contact{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(34px,5vw,68px);padding:clamp(34px,5vw,58px);background:linear-gradient(145deg,#28183f,#211331);box-shadow:0 20px 55px rgba(5,3,12,.2);}
+.contact-intro h2{margin-top:16px;}
+.contact-intro-note{display:flex;align-items:flex-start;gap:14px;max-width:390px;margin-top:34px;padding-top:22px;border-top:1px solid rgba(232,198,123,.25);}
+.contact-intro-note span{color:var(--gold);font-size:25px;line-height:1;}
+.contact-intro-note p{margin:0;color:#d9c8e8;font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.35;}
+.booking-card{min-width:0;padding:clamp(25px,3.5vw,42px);border:1px solid rgba(214,182,110,.48);border-radius:25px;background:linear-gradient(155deg,rgba(42,25,64,.98),rgba(29,17,45,.98));box-shadow:0 14px 38px rgba(5,3,12,.2),inset 0 1px 0 rgba(255,255,255,.035);}
+.booking-heading{text-align:center;}
+.booking-heading h3{margin:0;color:#e8c67b;font-family:"Cormorant Garamond",serif;font-size:clamp(31px,3vw,39px);font-weight:600;line-height:1.15;}
+.booking-heading p{margin:8px 0 10px;color:#d7c6e7;font-size:15px;}
+.booking-ornament{color:#e8c67b;font-size:21px;letter-spacing:3px;}
+.booking-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(214,182,110,.55),transparent);margin:23px 0;}
+.booking-lead{margin:0 0 18px;color:#f0d18a;font-weight:500;}
+.booking-form{display:grid;gap:16px;}
+.form-field{display:grid;gap:7px;min-width:0;}
+.form-field label,.contact-preference legend{color:#e8c995;font-size:14px;font-weight:500;}
+.form-field input,.form-field select,.form-field textarea{width:100%;min-width:0;border:1px solid rgba(208,184,222,.35);border-radius:14px;padding:13px 15px;background:#1b102c;color:#f6edf9;font:15px "DM Sans",sans-serif;line-height:1.45;outline:none;transition:border-color .2s,box-shadow .2s;}
+.form-field input::placeholder,.form-field textarea::placeholder{color:#a998b8;opacity:1;}
+.form-field select{color:#d9c8e8;}
+.form-field select:invalid{color:#a998b8;}
+.form-field select option{background:#27183c;color:#f6edf9;}
+.form-field textarea{resize:vertical;min-height:112px;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#e8c67b;box-shadow:0 0 0 3px rgba(232,198,123,.12);}
+.contact-preference{display:flex;flex-wrap:wrap;gap:12px 24px;margin:0;padding:0;border:0;}
+.contact-preference legend{width:100%;margin-bottom:2px;}
+.choice-label{display:inline-flex;align-items:center;gap:9px;color:#e1d3eb;font-size:15px;cursor:pointer;}
+.choice-label input,.consent-label input{accent-color:#d8b66f;width:17px;height:17px;flex:0 0 auto;}
+.phone-field[hidden]{display:none!important;}
+.consent-label{display:flex;align-items:flex-start;gap:10px;color:#cdbbdc;font-size:13px;line-height:1.5;cursor:pointer;}
+.consent-label input{margin-top:2px;}
+.booking-submit{width:100%;border:0;margin-top:2px;font-size:15px;min-height:50px;}
+.booking-submit:disabled{opacity:.65;cursor:wait;transform:none;}
+.form-status{min-height:0;margin:0;color:#e8c995;font-size:14px;line-height:1.5;}
+.form-status:not(:empty){padding:12px 14px;border:1px solid rgba(232,198,123,.28);border-radius:12px;background:rgba(232,198,123,.07);}
+.form-status.is-error{color:#ffc2c2;border-color:rgba(255,150,150,.35);background:rgba(150,45,55,.12);}
+.booking-thanks{text-align:center;margin:20px 0 2px;color:#d4c3e3;font-size:13px;}
+.booking-signature{text-align:center;margin:0;color:#f0d18a;font:italic 24px "Cormorant Garamond",serif;}
+.form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important;}
+@media(max-width:760px){.contact{grid-template-columns:1fr;gap:28px;padding:34px 6%;margin-left:5%;margin-right:5%;}.contact-intro-note{margin-top:22px;}.booking-card{padding:25px 20px;border-radius:21px;}}
+@media(max-width:420px){.contact{padding:30px 5%;}.booking-card{padding:22px 16px;}.contact-preference{gap:10px 18px;}}
