@@ -225,7 +225,7 @@
     } else contact.append(makeElement("span", "", "Ingen e-postadress"));
     if (item.phone) {
       const tel = makeElement("a", "", item.phone);
-      const safePhone = item.phone.replace(/[^+\\d]/g, "");
+      const safePhone = item.phone.replace(/[^+\d]/g, "");
       if (safePhone) { tel.href = "tel:" + safePhone; contact.append(tel); }
     }
     contact.append(makeElement("span", "", "Önskad kontakt: " + (item.contact_method || "E-post")));
