@@ -3,7 +3,7 @@
   const login=document.getElementById("admin-login"),inbox=document.getElementById("admin-inbox");
   const form=document.getElementById("admin-login-form"),loginMsg=document.getElementById("admin-login-message");
   const recovery=document.getElementById("admin-recovery"),recoveryForm=document.getElementById("admin-recovery-form"),recoveryMsg=document.getElementById("admin-recovery-message");
-  let recoveryMode=false;
+  let recoveryMode=new URLSearchParams(window.location.hash.replace(/^#/,'')).get('type')==='recovery';
   const inboxMsg=document.getElementById("admin-inbox-message"),list=document.getElementById("admin-request-list");
   const filter=document.getElementById("admin-filter"),count=document.getElementById("admin-count");
   const say=(el,msg,error=false)=>{el.textContent=msg;el.classList.toggle("error",error);};
@@ -15,6 +15,7 @@
     form.querySelector('button[type="submit"]').disabled=true;return;
   }
   const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  if(recoveryMode) showRecovery();
   async function checkAdmin(){
     const {data,error}=await db.rpc("is_stjarnklart_admin");
     if(error||data!==true){await db.auth.signOut();showLogin("Kontot saknar administratörsbehörighet. Kontakta webbplatsens administratör.");return;}
