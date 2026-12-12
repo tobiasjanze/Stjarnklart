@@ -399,16 +399,35 @@ html, body {
 
 
 /* Bokningsknapp visas inne i tjänstens informationsfönster */
-#modal-body .service-book-button{
+.modal-actions{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:24px;
+}
+#modal-body{
+  display:flex;
+  margin:0;
+}
+#modal-body .service-book-button,
+.modal-actions .modal-action-close{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:100%;
-  min-height:58px;
-  margin-top:26px;
-  font-size:19px;
-  font-weight:700;
-  letter-spacing:.12em;
+  box-sizing:border-box;
+  width:116px;
+  min-width:116px;
+  height:44px;
+  min-height:44px;
+  margin:0;
+  padding:0 16px;
+  border-radius:50px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:normal;
 }
 .direct-booking-choice[hidden]{display:none!important;}
 .direct-booking-service{
