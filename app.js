@@ -153,7 +153,7 @@ modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",
 // Kontakt- och bokningsförfrågan för Stjärnklart.
 // Fyll i projektets publika Supabase-URL och publishable/anon-nyckel.
 // Använd aldrig service_role-nyckeln i webbläsaren.
-const STJARNKLART_SUPABASE_URL = "";
+const STJARNKLART_SUPABASE_URL = "https://daimfxuhwloqatpmzpwf.supabase.co";
 const STJARNKLART_SUPABASE_KEY = "";
 
 (() => {
