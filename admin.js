@@ -18,6 +18,7 @@
   const inboxHeading = document.getElementById("admin-inbox-heading");
   const newCount = document.getElementById("admin-new-count");
   const newLabel = document.getElementById("admin-new-label");
+  const readStatusLabel = document.getElementById("admin-read-status");
 
   const say = (element, message, isError = false) => {
     if (!element) return;
@@ -234,7 +235,7 @@
     const controls = makeElement("div", "admin-request-controls");
 
     if (item.status === "new") {
-      const markRead = makeElement("button", "admin-mark-read", "Markera som läst");
+      const markRead = makeElement("button", "admin-mark-read", "Läst");
       markRead.type = "button";
       markRead.addEventListener("click", async () => {
         markRead.disabled = true;
@@ -309,14 +310,29 @@
 
       const allItems = data || [];
       const unread = allItems.filter(item => item.status === "new").length;
-      if (newCount) newCount.textContent = String(unread);
-      if (newLabel) newLabel.textContent = unread === 1 ? "Ny förfrågan väntar" : unread > 1 ? "Nya förfrågningar väntar" : "Alla förfrågningar är lästa";
+      const visibleItems = filter.value === "all"
+        ? allItems
+        : allItems.filter(item => item.status === filter.value);
+
+      const filterLabels = {
+        all: "Totalt antal förfrågningar",
+        new: "Nya förfrågningar",
+        read: "Lästa förfrågningar",
+        replied: "Besvarade förfrågningar",
+        closed: "Avslutade förfrågningar"
+      };
+      if (newCount) newCount.textContent = String(visibleItems.length);
+      if (newLabel) newLabel.textContent = filterLabels[filter.value] || "Förfrågningar i valt filter";
+      if (readStatusLabel) {
+        readStatusLabel.textContent = unread > 0
+          ? unread + (unread === 1 ? " ny oläst förfrågan väntar" : " nya olästa förfrågningar väntar")
+          : "Alla förfrågningar är lästa";
+      }
       if (inboxHeading) {
         inboxHeading.classList.toggle("has-new-requests", unread > 0);
         inboxHeading.classList.toggle("all-requests-read", unread === 0);
       }
 
-      const visibleItems = filter.value === "all" ? allItems : allItems.filter(item => item.status === filter.value);
       count.textContent = visibleItems.length + (visibleItems.length === 1 ? " förfrågan" : " förfrågningar");
       if (!visibleItems.length) {
         list.append(makeElement("p", "admin-empty", "Här finns inga förfrågningar i den här kategorin."));
