@@ -36,7 +36,7 @@ revoke all on function public.is_stjarnklart_admin() from public;
 grant execute on function public.is_stjarnklart_admin() to authenticated;
 
 revoke all on public.contact_requests from anon, authenticated;
-grant insert on public.contact_requests to anon, authenticated;
+grant insert (name, email, service, message, contact_method, phone, privacy_consent) on public.contact_requests to anon, authenticated;
 grant select on public.contact_requests to authenticated;
 grant update (status) on public.contact_requests to authenticated;
 
@@ -46,7 +46,8 @@ with check (
   char_length(trim(name)) between 1 and 120
   and char_length(trim(email)) between 3 and 254
   and char_length(trim(message)) between 1 and 5000
-  and service is not null and char_length(service) between 1 and 120
+  and service is not null and char_length(trim(service)) between 1 and 120
+  and status = 'new'
   and contact_method in ('E-post','Telefon')
   and (contact_method <> 'Telefon' or (phone is not null and char_length(trim(phone)) between 5 and 40))
   and privacy_consent is true
