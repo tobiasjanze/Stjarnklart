@@ -393,3 +393,38 @@ html, body {
 /* Diskret administratörsknapp i sidfoten */
 .site-footer .footer-links .admin-login-link{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border:1px solid rgba(214,182,110,.48);border-radius:999px;color:#d8bd83!important;font-size:12px!important;letter-spacing:.35px;text-decoration:none;opacity:.82;transition:background .2s ease,border-color .2s ease,opacity .2s ease;}
 .site-footer .footer-links .admin-login-link:hover,.site-footer .footer-links .admin-login-link:focus-visible{opacity:1;background:rgba(214,182,110,.10);border-color:#d8bd83;color:#f0d18a!important;outline:none;}
+
+
+/* Tjänstekortens direkta bokningsknappar */
+.service-book-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:46px;
+  margin-top:14px;
+  padding:11px 16px;
+  border:1px solid rgba(232,198,123,.72);
+  border-radius:999px;
+  color:#241632;
+  font:600 14px "DM Sans",sans-serif;
+  text-align:center;
+  cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.service-book-button:hover,.service-book-button:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 7px 22px rgba(232,198,123,.2);
+  filter:brightness(1.06);
+}
+.service-card .read-more{margin-bottom:2px;}
+.direct-booking-choice[hidden]{display:none!important;}
+.direct-booking-service{
+  margin:0;
+  padding:13px 15px;
+  border:1px solid rgba(232,198,123,.48);
+  border-radius:14px;
+  background:rgba(232,198,123,.08);
+  color:#f0d18a;
+  font-weight:600;
+}
