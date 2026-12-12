@@ -18,6 +18,14 @@
 <div class="admin-login-actions"><button class="button button-gold" type="submit">Logga in</button><button class="admin-quiet-button" id="admin-reset-password" type="button">Glömt lösenordet?</button></div>
 </form><p class="admin-message" id="admin-login-message" role="status" aria-live="polite"></p>
 </section>
+<section id="admin-recovery" class="admin-panel admin-login-panel admin-hidden">
+<p class="eyebrow">Kontosäkerhet</p><h1>Välj ett nytt lösenord</h1>
+<form id="admin-recovery-form" class="admin-login-form">
+<label>Nytt lösenord<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+<label>Upprepa lösenordet<input name="confirm" type="password" minlength="10" autocomplete="new-password" required></label>
+<button class="button button-gold" type="submit">Spara nytt lösenord</button>
+</form><p class="admin-message" id="admin-recovery-message" role="status" aria-live="polite"></p>
+</section>
 <section id="admin-inbox" class="admin-hidden">
 <div class="admin-title-row"><div><p class="eyebrow">Stjärnklart · Privat</p><h1>Mina förfrågningar</h1><p class="muted">Här samlas inkomna boknings- och kontaktförfrågningar.</p></div><button class="button button-gold" id="admin-logout" type="button">Logga ut</button></div>
 <div class="admin-toolbar"><span class="admin-pill" id="admin-count">0 förfrågningar</span><select id="admin-filter" aria-label="Filtrera förfrågningar"><option value="all">Alla förfrågningar</option><option value="new">Nya</option><option value="read">Lästa</option><option value="replied">Besvarade</option><option value="closed">Avslutade</option></select><button class="admin-quiet-button" id="admin-refresh" type="button">Uppdatera listan ↻</button></div>
