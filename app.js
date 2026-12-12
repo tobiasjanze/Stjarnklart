@@ -148,3 +148,69 @@ modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",
     if (!refreshing) hideIndicator();
   }, { passive: true });
 })();
+
+
+// Kontakt- och bokningsförfrågan för Stjärnklart.
+// Fyll i projektets publika Supabase-URL och publishable/anon-nyckel.
+// Använd aldrig service_role-nyckeln i webbläsaren.
+const STJARNKLART_SUPABASE_URL = "";
+const STJARNKLART_SUPABASE_KEY = "";
+
+(() => {
+  const form = document.getElementById("contact-form");
+  if (!form) return;
+  const methodInputs = form.querySelectorAll('input[name="contact_method"]');
+  const phoneField = form.querySelector(".phone-field");
+  const phoneInput = form.querySelector('[name="phone"]');
+  const status = document.getElementById("contact-form-status");
+  const submit = form.querySelector('button[type="submit"]');
+
+  function updateContactMethod() {
+    const method = form.querySelector('input[name="contact_method"]:checked')?.value;
+    const wantsPhone = method === "Telefon";
+    phoneField.hidden = !wantsPhone;
+    phoneInput.required = wantsPhone;
+  }
+  methodInputs.forEach(input => input.addEventListener("change", updateContactMethod));
+  updateContactMethod();
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    status.classList.remove("is-error");
+    status.textContent = "";
+    if (form.elements.website.value.trim()) return;
+    if (!form.reportValidity()) return;
+
+    if (!STJARNKLART_SUPABASE_URL || !STJARNKLART_SUPABASE_KEY || !window.supabase?.createClient) {
+      status.classList.add("is-error");
+      status.textContent = "Bokningsformuläret är ännu inte anslutet. Försök gärna igen senare.";
+      return;
+    }
+
+    const data = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      service: form.elements.service.value,
+      message: form.elements.message.value.trim(),
+      contact_method: form.elements.contact_method.value,
+      phone: form.elements.phone.value.trim() || null
+    };
+    submit.disabled = true;
+    submit.querySelector("span").textContent = "Skickar…";
+    try {
+      const client = window.supabase.createClient(STJARNKLART_SUPABASE_URL, STJARNKLART_SUPABASE_KEY);
+      const { error } = await client.from("contact_requests").insert([data]);
+      if (error) throw error;
+      form.reset();
+      updateContactMethod();
+      status.textContent = "Tack! Din förfrågan har skickats. Cecilia återkommer så snart hon kan.";
+    } catch (error) {
+      console.error("Stjärnklart contact form:", error);
+      status.classList.add("is-error");
+      status.textContent = "Det gick inte att skicka just nu. Försök igen lite senare.";
+    } finally {
+      submit.disabled = false;
+      submit.querySelector("span").textContent = "Skicka min förfrågan";
+    }
+  });
+})();
