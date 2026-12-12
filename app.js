@@ -27,7 +27,7 @@
 const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
 const toggle=document.querySelector(".menu-toggle"),nav=document.querySelector(".main-nav");
 toggle?.addEventListener("click",()=>{const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));});
-nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
+nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");toggle?.setAttribute("aria-expanded","false");}));
 const services={
  aura:{title:"Auraläsning / målning",symbol:"◈",body:"<p>En intuitiv auraläsning och målning är ett personligt möte där färger, symboler och intryck får ta form. Målningen kan bli en bild att återvända till och reflektera över.</p><h3>Så kan mötet gå till</h3><p>Vi börjar med en stunds samtal och låter läsningen och det kreativa uttrycket växa fram i lugn takt. Innehållet är personligt och kan variera från gång till gång.</p><p><strong>För dig som:</strong> är nyfiken på symbolik, färger, intuition och personlig reflektion.</p>"},
  chakra:{title:"Chakrabalansering med pendel",symbol:"✺",body:"<p>En chakrabalansering med pendel är en andlig och intuitiv stund med fokus på chakrasystemets symboliska betydelse och upplevelsen av balans.</p><h3>Vad händer under sessionen?</h3><p>Vi går igenom chakrapunkterna med pendel och använder arbetet som ett tillfälle till stillhet, uppmärksamhet och reflektion. Det är en komplementär, andlig upplevelse och inte medicinsk behandling.</p><p><strong>För dig som:</strong> vill utforska chakran och skapa en stund för dig själv.</p>"},
