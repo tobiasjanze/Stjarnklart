@@ -41,11 +41,10 @@ const services={
 (() => {
   const isDecember = new Date().getMonth() === 11;
   document.querySelectorAll("[data-december-service]").forEach(card => {
-    card.hidden = !isDecember;
+    card.style.display = isDecember ? "" : "none";
   });
   document.querySelectorAll("[data-december-only]").forEach(option => {
-    option.hidden = !isDecember;
-    option.disabled = !isDecember;
+    if (!isDecember) option.remove();
   });
 })();
 const modal=document.getElementById("service-modal"),title=document.getElementById("modal-title"),body=document.getElementById("modal-body"),symbol=document.getElementById("modal-symbol");
