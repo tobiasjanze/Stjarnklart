@@ -49,47 +49,53 @@ const services={
 })();
 const modal=document.getElementById("service-modal"),title=document.getElementById("modal-title"),body=document.getElementById("modal-body"),symbol=document.getElementById("modal-symbol");
 function closeModal(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
-document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>{const s=services[btn.dataset.open];if(!s)return;title.textContent=s.title;body.innerHTML=s.body;symbol.textContent=s.symbol;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";modal.querySelector(".modal-close").focus();}));
+document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>{
+  const serviceKey = btn.dataset.open;
+  const s = services[serviceKey];
+  if(!s)return;
+  title.textContent=s.title;
+  body.innerHTML=s.body;
+
+  const serviceNames = {
+    aura:"Auraläsning / målning",
+    chakra:"Chakrabalansering med pendel",
+    sittning:"Kontakt med andra sidan / sittning",
+    arslasning:"Årsläsning med kort",
+    kort:"Medial vägledning med kort",
+    djur:"Djurkommunikation"
+  };
+  const bookingButton = document.createElement("button");
+  bookingButton.type = "button";
+  bookingButton.className = "button button-gold service-book-button";
+  bookingButton.textContent = "Boka denna tjänst ↗";
+  bookingButton.addEventListener("click", () => {
+    const serviceName = serviceNames[serviceKey];
+    const form = document.getElementById("contact-form");
+    const serviceSelect = document.getElementById("contact-service");
+    const serviceField = document.getElementById("contact-service-field");
+    const directChoice = document.getElementById("direct-booking-choice");
+    const directServiceLabel = document.getElementById("direct-booking-service");
+    const option = Array.from(serviceSelect?.options || []).find(item => item.value === serviceName);
+    if (!form || !serviceSelect || !serviceField || !directChoice || !option) return;
+    if (option.hasAttribute("data-december-only") && new Date().getMonth() !== 11) return;
+
+    serviceSelect.value = serviceName;
+    serviceField.hidden = true;
+    directChoice.hidden = false;
+    directServiceLabel.textContent = serviceName;
+    closeModal();
+    document.getElementById("kontakt")?.scrollIntoView({behavior:"smooth",block:"start"});
+    window.setTimeout(() => form.querySelector('[name="name"]')?.focus({preventScroll:true}),450);
+  });
+  body.appendChild(bookingButton);
+
+  symbol.textContent=s.symbol;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  modal.querySelector(".modal-close").focus();
+}));
 modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",closeModal));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
-
-// Direktbokning från ett tjänstekort: lås formuläret till exakt vald tjänst.
-(() => {
-  const form = document.getElementById("contact-form");
-  const serviceSelect = document.getElementById("contact-service");
-  const serviceField = document.getElementById("contact-service-field");
-  const directChoice = document.getElementById("direct-booking-choice");
-  const directServiceLabel = document.getElementById("direct-booking-service");
-  if (!form || !serviceSelect || !serviceField || !directChoice) return;
-
-  document.querySelectorAll("[data-book-service]").forEach(button => {
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      const serviceName = button.dataset.bookService;
-      const option = Array.from(serviceSelect.options).find(item => item.value === serviceName);
-      if (!option || (option.hasAttribute("data-december-only") && new Date().getMonth() !== 11)) return;
-
-      serviceSelect.value = serviceName;
-      serviceField.hidden = true;
-      directChoice.hidden = false;
-      directServiceLabel.textContent = serviceName;
-
-      const contact = document.getElementById("kontakt");
-      contact?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(() => {
-        form.querySelector('[name="name"]')?.focus({ preventScroll: true });
-      }, 450);
-    });
-  });
-
-  form.addEventListener("reset", () => {
-    window.setTimeout(() => {
-      serviceField.hidden = false;
-      directChoice.hidden = true;
-      directServiceLabel.textContent = "";
-    }, 0);
-  });
-})();
-
 
 // Mjuk, egen pull-to-refresh för Safari och andra touchwebbläsare.
 // Den fångar bara nedåtdrag när sidan redan står allra högst upp.
