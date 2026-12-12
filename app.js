@@ -153,8 +153,8 @@ modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",
 // Kontakt- och bokningsförfrågan för Stjärnklart.
 // Fyll i projektets publika Supabase-URL och publishable/anon-nyckel.
 // Använd aldrig service_role-nyckeln i webbläsaren.
-const STJARNKLART_SUPABASE_URL = "https://daimfxuhwloqatpmzpwf.supabase.co";
-const STJARNKLART_SUPABASE_KEY = "";
+const STJARNKLART_SUPABASE_URL = window.STJARNKLART_CONFIG?.url || "";
+const STJARNKLART_SUPABASE_KEY = window.STJARNKLART_CONFIG?.publishableKey || "";
 
 (() => {
   const form = document.getElementById("contact-form");
@@ -193,7 +193,8 @@ const STJARNKLART_SUPABASE_KEY = "";
       service: form.elements.service.value,
       message: form.elements.message.value.trim(),
       contact_method: form.elements.contact_method.value,
-      phone: form.elements.phone.value.trim() || null
+      phone: form.elements.phone.value.trim() || null,
+      privacy_consent: form.elements.consent.checked
     };
     submit.disabled = true;
     submit.querySelector("span").textContent = "Skickar…";
