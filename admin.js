@@ -22,7 +22,19 @@
     const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
     const {error}=await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
     btn.disabled=false;
-    if(error){say(loginMsg,"Inloggningen misslyckades. Kontrollera e-postadress och lösenord.",true);return;}
+    if(error){
+      const code=error.code||"";
+      const message=(error.message||"").toLowerCase();
+      if(code==="email_not_confirmed"||message.includes("email not confirmed")){
+        say(loginMsg,"E-postadressen är inte bekräftad i Supabase. Kontrollera användaren under Authentication → Users.",true);
+      }else if(code==="invalid_credentials"||message.includes("invalid login credentials")){
+        say(loginMsg,"Supabase godkänner inte kombinationen av e-postadress och lösenord. Kontrollera att rätt användare och lösenord används. Om lösenordet är osäkert kan administratören ange ett nytt i Supabase.",true);
+      }else{
+        say(loginMsg,"Inloggningen kunde inte genomföras. Kontrollera Supabase-inställningarna och försök igen.",true);
+      }
+      console.error("Stjärnklart login error:",{code:error.code,status:error.status,message:error.message});
+      return;
+    }
     await checkAdmin();
   });
   document.getElementById("admin-logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Du är nu utloggad.");});
