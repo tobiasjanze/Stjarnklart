@@ -315,8 +315,10 @@
       if (error) throw error;
 
       if (hasRecoveryCallback) {
-        if (data.session) showRecovery();
-        else showLogin("Återställningslänken är ogiltig eller har gått ut. Begär en ny länk och öppna den direkt.");
+        if (data.session) {
+          recoveryForm.querySelector('button[type="submit"]').disabled = false;
+          showRecovery();
+        } else showLogin("Återställningslänken är ogiltig eller har gått ut. Begär en ny länk och öppna den direkt.");
         return;
       }
 
