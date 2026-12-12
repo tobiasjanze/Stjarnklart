@@ -1,98 +1,335 @@
 (() => {
-  const cfg=window.STJARNKLART_CONFIG||{};
-  const login=document.getElementById("admin-login"),inbox=document.getElementById("admin-inbox");
-  const form=document.getElementById("admin-login-form"),loginMsg=document.getElementById("admin-login-message");
-  const recovery=document.getElementById("admin-recovery"),recoveryForm=document.getElementById("admin-recovery-form"),recoveryMsg=document.getElementById("admin-recovery-message");
-  const recoveryHash=new URLSearchParams(window.location.hash.replace(/^#/,''));
-  const recoveryQuery=new URLSearchParams(window.location.search);
-  let recoveryMode=recoveryHash.get('type')==='recovery' || recoveryQuery.get('type')==='recovery' || recoveryQuery.has('code') || recoveryQuery.has('token_hash') || (recoveryHash.has('access_token') && recoveryHash.has('refresh_token'));
-  const inboxMsg=document.getElementById("admin-inbox-message"),list=document.getElementById("admin-request-list");
-  const filter=document.getElementById("admin-filter"),count=document.getElementById("admin-count");
-  const say=(el,msg,error=false)=>{el.textContent=msg;el.classList.toggle("error",error);};
-  const showLogin=msg=>{recoveryMode=false;recovery?.classList.add("admin-hidden");login.classList.remove("admin-hidden");inbox.classList.add("admin-hidden");if(msg!==undefined)say(loginMsg,msg);};
-  const showRecovery=()=>{recoveryMode=true;login.classList.add("admin-hidden");inbox.classList.add("admin-hidden");recovery.classList.remove("admin-hidden");say(recoveryMsg,"Välj ett nytt lösenord för ditt konto.");};
-  const showInbox=()=>{recoveryMode=false;recovery?.classList.add("admin-hidden");login.classList.add("admin-hidden");inbox.classList.remove("admin-hidden");};
-  if(!window.supabase?.createClient||!cfg.url||!cfg.publishableKey||cfg.publishableKey.startsWith("KListra_")){
-    say(loginMsg,"Supabase-nyckeln saknas. Lägg in projektets publika nyckel i supabase-config.js.",true);
-    form.querySelector('button[type="submit"]').disabled=true;return;
+  "use strict";
+
+  const cfg = window.STJARNKLART_CONFIG || {};
+  const login = document.getElementById("admin-login");
+  const inbox = document.getElementById("admin-inbox");
+  const form = document.getElementById("admin-login-form");
+  const loginMsg = document.getElementById("admin-login-message");
+  const recovery = document.getElementById("admin-recovery");
+  const recoveryForm = document.getElementById("admin-recovery-form");
+  const recoveryMsg = document.getElementById("admin-recovery-message");
+  const inboxMsg = document.getElementById("admin-inbox-message");
+  const list = document.getElementById("admin-request-list");
+  const filter = document.getElementById("admin-filter");
+  const count = document.getElementById("admin-count");
+  const logoutButton = document.getElementById("admin-logout");
+  const refreshButton = document.getElementById("admin-refresh");
+
+  const say = (element, message, isError = false) => {
+    if (!element) return;
+    element.textContent = message;
+    element.classList.toggle("error", isError);
+  };
+
+  const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const recoveryQuery = new URLSearchParams(window.location.search);
+  const hasRecoveryCallback =
+    recoveryHash.get("type") === "recovery" ||
+    recoveryQuery.get("type") === "recovery" ||
+    recoveryQuery.has("code") ||
+    recoveryQuery.has("token_hash") ||
+    (recoveryHash.has("access_token") && recoveryHash.has("refresh_token"));
+  const recoveryLanding = recoveryQuery.get("mode") === "recovery";
+
+  function showLogin(message) {
+    recovery.classList.add("admin-hidden");
+    login.classList.remove("admin-hidden");
+    inbox.classList.add("admin-hidden");
+    if (message !== undefined) say(loginMsg, message);
   }
-  const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  if(recoveryMode) showRecovery();
-  else if(recoveryQuery.get('mode')==='recovery') { login.classList.add('admin-hidden'); recovery.classList.remove('admin-hidden'); say(recoveryMsg,'Öppna återställningslänken från mejlet för att få en giltig session innan du väljer nytt lösenord.',true); recoveryForm.querySelector('button[type="submit"]').disabled=true; }
-  async function checkAdmin(){
-    const {data,error}=await db.rpc("is_stjarnklart_admin");
-    if(error||data!==true){await db.auth.signOut();showLogin("Kontot saknar administratörsbehörighet. Kontakta webbplatsens administratör.");return;}
-    showInbox();await loadRequests();
+
+  function showRecovery(message = "Välj ett nytt lösenord för ditt konto.") {
+    login.classList.add("admin-hidden");
+    inbox.classList.add("admin-hidden");
+    recovery.classList.remove("admin-hidden");
+    say(recoveryMsg, message);
   }
-  form.addEventListener("submit",async e=>{
-    e.preventDefault();say(loginMsg,"Loggar in…");
-    const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
-    const {error}=await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
-    btn.disabled=false;
-    if(error){
-      const code=error.code||"";
-      const message=(error.message||"").toLowerCase();
-      if(code==="email_not_confirmed"||message.includes("email not confirmed")){
-        say(loginMsg,"E-postadressen är inte bekräftad i Supabase. Kontrollera användaren under Authentication → Users.",true);
-      }else if(code==="invalid_credentials"||message.includes("invalid login credentials")){
-        say(loginMsg,"Supabase godkänner inte kombinationen av e-postadress och lösenord. Kontrollera att rätt användare och lösenord används. Om lösenordet är osäkert kan administratören ange ett nytt i Supabase.",true);
-      }else{
-        say(loginMsg,"Inloggningen kunde inte genomföras. Kontrollera Supabase-inställningarna och försök igen.",true);
+
+  function showInbox() {
+    recovery.classList.add("admin-hidden");
+    login.classList.add("admin-hidden");
+    inbox.classList.remove("admin-hidden");
+  }
+
+  if (!login || !inbox || !form || !recovery || !recoveryForm || !list || !filter) return;
+
+  if (
+    !window.supabase?.createClient ||
+    !cfg.url ||
+    !cfg.publishableKey ||
+    cfg.publishableKey.startsWith("KListra_")
+  ) {
+    say(loginMsg, "Supabase-anslutningen saknas. Kontrollera supabase-config.js.", true);
+    form.querySelector('button[type="submit"]').disabled = true;
+    return;
+  }
+
+  const db = window.supabase.createClient(cfg.url, cfg.publishableKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  let authCheckPromise = null;
+  let requestLoadId = 0;
+
+  async function checkAdmin() {
+    if (authCheckPromise) return authCheckPromise;
+    authCheckPromise = (async () => {
+      try {
+        const { data, error } = await db.rpc("is_stjarnklart_admin");
+        if (error || data !== true) {
+          await db.auth.signOut();
+          showLogin("Kontot saknar administratörsbehörighet. Kontakta webbplatsens administratör.");
+          return;
+        }
+        showInbox();
+        await loadRequests();
+      } catch (error) {
+        console.error("Stjärnklart admin check:", error);
+        showLogin("Kunde inte kontrollera behörigheten. Kontrollera internetanslutningen och försök igen.");
+      } finally {
+        authCheckPromise = null;
       }
-      console.error("Stjärnklart login error:",{code:error.code,status:error.status,message:error.message});
+    })();
+    return authCheckPromise;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    say(loginMsg, "Loggar in…");
+
+    try {
+      const { error } = await db.auth.signInWithPassword({
+        email: form.elements.email.value.trim(),
+        password: form.elements.password.value
+      });
+      if (error) {
+        const code = error.code || "";
+        const message = (error.message || "").toLowerCase();
+        if (code === "email_not_confirmed" || message.includes("email not confirmed")) {
+          say(loginMsg, "E-postadressen är inte bekräftad i Supabase. Kontrollera användaren under Authentication → Users.", true);
+        } else if (code === "invalid_credentials" || message.includes("invalid login credentials")) {
+          say(loginMsg, "E-postadress eller lösenord stämmer inte. Kontrollera uppgifterna och försök igen.", true);
+        } else {
+          say(loginMsg, "Inloggningen kunde inte genomföras. Försök igen om en liten stund.", true);
+        }
+        console.error("Stjärnklart login error:", { code: error.code, status: error.status });
+        return;
+      }
+      await checkAdmin();
+    } catch (error) {
+      console.error("Stjärnklart login:", error);
+      say(loginMsg, "Ett anslutningsfel uppstod vid inloggningen. Försök igen.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  recoveryForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = recoveryForm.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+
+    const password = recoveryForm.elements.password.value;
+    const confirmation = recoveryForm.elements.confirmPassword.value;
+    if (password.length < 8) {
+      say(recoveryMsg, "Lösenordet måste innehålla minst 8 tecken.", true);
       return;
     }
-    await checkAdmin();
-  });
-  recoveryForm.addEventListener("submit",async e=>{
-    e.preventDefault();
-    const {data:sessionData}=await db.auth.getSession();
-    if(!sessionData.session){say(recoveryMsg,'Ingen giltig återställningssession hittades. Öppna den senaste återställningslänken från mejlet först.',true);return;}
-    const password=recoveryForm.elements.password.value;
-    const confirm=recoveryForm.elements.confirmPassword.value;
-    if(password.length<8){say(recoveryMsg,"Lösenordet måste innehålla minst 8 tecken.",true);return;}
-    if(password!==confirm){say(recoveryMsg,"Lösenorden stämmer inte överens.",true);return;}
-    const btn=recoveryForm.querySelector('button[type="submit"]');btn.disabled=true;say(recoveryMsg,"Sparar det nya lösenordet…");
-    const {error}=await db.auth.updateUser({password});btn.disabled=false;
-    if(error){console.error("Stjärnklart password recovery:",error);say(recoveryMsg,"Det gick inte att spara lösenordet. Öppna den senaste återställningslänken igen och försök på nytt.",true);return;}
-    await db.auth.signOut();recoveryForm.reset();showLogin("Ditt nya lösenord är sparat. Du kan nu logga in.");
-  });
-  document.getElementById("admin-logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Du är nu utloggad.");});
-  document.getElementById("admin-refresh").addEventListener("click",loadRequests);filter.addEventListener("change",loadRequests);
+    if (password !== confirmation) {
+      say(recoveryMsg, "Lösenorden stämmer inte överens.", true);
+      return;
+    }
 
-  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=txt??"";return n;};
-  function render(item){
-    const card=el("article","admin-request"),head=el("div","admin-request-head");
-    head.append(el("h2","",item.name),el("span","admin-pill",({new:"Ny",read:"Läst",replied:"Besvarad",closed:"Avslutad"})[item.status]||item.status));card.append(head);
-    const date=item.created_at?new Date(item.created_at).toLocaleString("sv-SE",{dateStyle:"medium",timeStyle:"short"}):"";
-    card.append(el("p","admin-request-meta",date+(item.service?" · "+item.service:"")));
-    const details=el("div","admin-request-details"),mail=el("a","",item.email||"Ingen e-post");if(item.email)mail.href="mailto:"+item.email;details.append(mail);
-    if(item.phone){const tel=el("a","",item.phone);tel.href="tel:"+item.phone.replace(/[^+\d]/g,"");details.append(tel);}
-    details.append(el("span","","Önskad kontakt: "+(item.contact_method||"E-post")));card.append(details);
-    card.append(el("p","admin-request-message",item.message));
-    const controls=el("div","admin-request-controls"),label=el("label","","Status: "),select=document.createElement("select");
-    select.setAttribute("aria-label","Ändra status för "+item.name);
-    [["new","Ny"],["read","Läst"],["replied","Besvarad"],["closed","Avslutad"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;o.selected=item.status===v;select.append(o);});
-    select.addEventListener("change",async()=>{select.disabled=true;const {error}=await db.from("contact_requests").update({status:select.value}).eq("id",item.id);select.disabled=false;if(error)say(inboxMsg,"Kunde inte spara status.",true);else{say(inboxMsg,"Status uppdaterad.");await loadRequests();}});
-    label.append(select);controls.append(label);card.append(controls);return card;
-  }
-  async function loadRequests(){
-    say(inboxMsg,"Hämtar förfrågningar…");list.replaceChildren();
-    let q=db.from("contact_requests").select("id,name,email,service,message,created_at,status,contact_method,phone").order("created_at",{ascending:false});
-    if(filter.value!=="all")q=q.eq("status",filter.value);
-    const {data,error}=await q;if(error){say(inboxMsg,"Kunde inte läsa förfrågningarna. Kontrollera databasens RLS-policyer.",true);return;}
-    count.textContent=data.length+(data.length===1?" förfrågan":" förfrågningar");
-    if(!data.length){list.append(el("p","admin-empty","Här finns inga förfrågningar ännu."));say(inboxMsg,"");return;}
-    data.forEach(item=>list.append(render(item)));say(inboxMsg,"");
-  }
-  db.auth.onAuthStateChange((event,session)=>{
-    if(event==="PASSWORD_RECOVERY" && session){recoveryMode=true;showRecovery();recoveryForm.querySelector('button[type="submit"]').disabled=false;return;}
-    if(!session&&!recoveryMode&&recoveryQuery.get('mode')!=='recovery')showLogin();
+    button.disabled = true;
+    say(recoveryMsg, "Kontrollerar återställningslänken…");
+    try {
+      const { data, error: sessionError } = await db.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!data.session) {
+        say(recoveryMsg, "Ingen giltig återställningssession hittades. Öppna den senaste återställningslänken från mejlet igen.", true);
+        return;
+      }
+
+      say(recoveryMsg, "Sparar det nya lösenordet…");
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+
+      await db.auth.signOut();
+      recoveryForm.reset();
+      showLogin("Ditt nya lösenord är sparat. Du kan nu logga in.");
+    } catch (error) {
+      console.error("Stjärnklart password recovery:", error);
+      say(recoveryMsg, "Det gick inte att spara lösenordet. Kontrollera länken och försök igen.", true);
+    } finally {
+      button.disabled = false;
+    }
   });
-  db.auth.getSession().then(({data})=>{
-    if(recoveryMode && data.session){showRecovery();recoveryForm.querySelector('button[type="submit"]').disabled=false;}
-    else if(recoveryMode){recoveryMode=false;showLogin('Återställningslänken saknar en giltig session. Öppna den senaste länken från mejlet igen.');}
-    else if(recoveryQuery.get('mode')==='recovery'){login.classList.add('admin-hidden');recovery.classList.remove('admin-hidden');recoveryForm.querySelector('button[type="submit"]').disabled=true;say(recoveryMsg,'Öppna återställningslänken från mejlet för att få en giltig session innan du väljer nytt lösenord.',true);}
-    else if(data.session)checkAdmin();else showLogin('');
+
+  async function logout(message = "Du är nu utloggad.") {
+    try {
+      const { error } = await db.auth.signOut();
+      if (error) throw error;
+      showLogin(message);
+    } catch (error) {
+      console.error("Stjärnklart logout:", error);
+      say(inboxMsg, "Utloggningen kunde inte slutföras. Kontrollera anslutningen och försök igen.", true);
+    }
+  }
+
+  logoutButton?.addEventListener("click", () => logout());
+  refreshButton?.addEventListener("click", () => loadRequests());
+  filter.addEventListener("change", () => loadRequests());
+
+  const makeElement = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = value ?? "";
+    return node;
+  };
+
+  function renderRequest(item) {
+    const card = makeElement("article", "admin-request");
+    const heading = makeElement("div", "admin-request-head");
+    const statusNames = { new: "Ny", read: "Läst", replied: "Besvarad", closed: "Avslutad" };
+    heading.append(
+      makeElement("h2", "", item.name),
+      makeElement("span", "admin-pill", statusNames[item.status] || "Okänd status")
+    );
+    card.append(heading);
+
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })
+      : "";
+    card.append(makeElement("p", "admin-request-meta", date + (item.service ? " · " + item.service : "")));
+
+    const details = makeElement("div", "admin-request-details");
+    if (item.email) {
+      const mail = makeElement("a", "", item.email);
+      mail.href = "mailto:" + item.email;
+      details.append(mail);
+    } else {
+      details.append(makeElement("span", "", "Ingen e-postadress"));
+    }
+    if (item.phone) {
+      const tel = makeElement("a", "", item.phone);
+      const safePhone = item.phone.replace(/[^+\d]/g, "");
+      if (safePhone) {
+        tel.href = "tel:" + safePhone;
+        details.append(tel);
+      }
+    }
+    details.append(makeElement("span", "", "Önskad kontakt: " + (item.contact_method || "E-post")));
+    card.append(details);
+    card.append(makeElement("p", "admin-request-message", item.message));
+
+    const controls = makeElement("div", "admin-request-controls");
+    const label = makeElement("label", "", "Status: ");
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Ändra status för " + item.name);
+    [["new", "Ny"], ["read", "Läst"], ["replied", "Besvarad"], ["closed", "Avslutad"]].forEach(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      option.selected = item.status === value;
+      select.append(option);
+    });
+
+    select.addEventListener("change", async () => {
+      const previousStatus = item.status;
+      const nextStatus = select.value;
+      select.disabled = true;
+      try {
+        const { error } = await db.from("contact_requests")
+          .update({ status: nextStatus })
+          .eq("id", item.id);
+        if (error) throw error;
+        say(inboxMsg, "Status uppdaterad.");
+        await loadRequests();
+      } catch (error) {
+        console.error("Stjärnklart status update:", error);
+        select.value = previousStatus;
+        say(inboxMsg, "Kunde inte spara status. Försök igen.", true);
+      } finally {
+        select.disabled = false;
+      }
+    });
+
+    label.append(select);
+    controls.append(label);
+    card.append(controls);
+    return card;
+  }
+
+  async function loadRequests() {
+    const currentLoadId = ++requestLoadId;
+    if (refreshButton) refreshButton.disabled = true;
+    say(inboxMsg, "Hämtar förfrågningar…");
+    list.replaceChildren();
+
+    try {
+      let query = db.from("contact_requests")
+        .select("id,name,email,service,message,created_at,status,contact_method,phone")
+        .order("created_at", { ascending: false });
+      if (filter.value !== "all") query = query.eq("status", filter.value);
+
+      const { data, error } = await query;
+      if (error) throw error;
+      if (currentLoadId !== requestLoadId) return;
+
+      count.textContent = data.length + (data.length === 1 ? " förfrågan" : " förfrågningar");
+      if (!data.length) {
+        list.append(makeElement("p", "admin-empty", "Här finns inga förfrågningar ännu."));
+        say(inboxMsg, "");
+        return;
+      }
+      data.forEach(item => list.append(renderRequest(item)));
+      say(inboxMsg, "");
+    } catch (error) {
+      console.error("Stjärnklart load requests:", error);
+      if (currentLoadId === requestLoadId) {
+        say(inboxMsg, "Kunde inte läsa förfrågningarna. Kontrollera anslutningen och databasens behörigheter.", true);
+      }
+    } finally {
+      if (currentLoadId === requestLoadId && refreshButton) refreshButton.disabled = false;
+    }
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+      showRecovery();
+      return;
+    }
+    if ((event === "SIGNED_OUT" || !session) && !hasRecoveryCallback && !recoveryLanding) {
+      showLogin();
+    }
   });
+
+  (async () => {
+    try {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+
+      if (hasRecoveryCallback) {
+        if (data.session) showRecovery();
+        else showLogin("Återställningslänken är ogiltig eller har gått ut. Begär en ny länk och öppna den direkt.");
+        return;
+      }
+
+      if (recoveryLanding) {
+        showRecovery("Öppna återställningslänken från mejlet för att få en giltig session innan du väljer nytt lösenord.");
+        recoveryForm.querySelector('button[type="submit"]').disabled = true;
+        return;
+      }
+
+      if (data.session) await checkAdmin();
+      else showLogin("");
+    } catch (error) {
+      console.error("Stjärnklart session init:", error);
+      showLogin("Kunde inte kontrollera inloggningen. Ladda om sidan och försök igen.");
+    }
+  })();
 })();
