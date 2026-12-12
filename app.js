@@ -64,6 +64,10 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     kort:"Medial vägledning med kort",
     djur:"Djurkommunikation"
   };
+  // Modalrutan återanvänds mellan tjänster. Ta bort föregående bokningsknapp
+  // så att det alltid bara finns en BOKA-knapp, oavsett hur många kort som öppnats.
+  modal.querySelectorAll(".service-book-button").forEach(button => button.remove());
+
   const bookingButton = document.createElement("button");
   bookingButton.type = "button";
   bookingButton.className = "button button-gold service-book-button";
