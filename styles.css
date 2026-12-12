@@ -661,6 +661,9 @@ html, body {
   padding:10px 16px;
   background:#f0d18a;
   color:#24152f;
+  font-family:inherit;
+  font-size:14px;
+  line-height:1;
   font-weight:700;
   cursor:pointer;
 }
