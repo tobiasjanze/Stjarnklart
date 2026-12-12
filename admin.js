@@ -300,6 +300,7 @@
 
   db.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY" && session) {
+      recoveryForm.querySelector('button[type="submit"]').disabled = false;
       showRecovery();
       return;
     }
