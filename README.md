@@ -9,7 +9,7 @@ Responsiv webbplats för Cecilia, publicerad med GitHub Pages och kopplad till d
 3. Öppna **Project Settings → API** och kopiera projektets **publishable key** (eller äldre anon/public key). Använd aldrig secret eller service_role key.
 4. Öppna `supabase-config.js` i GitHub och ersätt texten `KListra_IN_SUPABASE_PUBLISHABLE_ELLER_ANON_KEY_HÄR` med den publika nyckeln. Spara filen.
 5. Öppna **Authentication → Sign In / Providers** och se till att publik sign-up är avstängd. Administratörskonton ska skapas manuellt.
-6. Under **Authentication → URL Configuration**, sätt Site URL till `https://tobiasjanze.github.io` och lägg till `https://tobiasjanze.github.io/admin.html` som Redirect URL.
+
 
 ## Skapa första administratören
 
@@ -32,7 +32,7 @@ Endast användare som finns i `admin_users` kan läsa bokningsförfrågningar. D
 - Administrationssidan: `https://tobiasjanze.github.io/admin.html`.
 - Inloggning sker med Supabase Auth. Sessionen sparas säkert av Supabase-klienten och kan avslutas med Logga ut.
 - Administratören kan läsa förfrågningar och ändra status: Ny, Läst, Besvarad eller Avslutad.
-- Återställning av lösenord hanteras via Supabase Auth.
+- Det finns ingen publik funktion för glömt lösenord. Projektägaren hanterar lösenordsbyte för Cecilia manuellt via Supabase Dashboard → Authentication → Users. Konton skapas endast manuellt av projektägaren.
 
 ## Säkerhet
 
