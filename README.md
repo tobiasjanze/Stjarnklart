@@ -12,7 +12,7 @@ En statisk, responsiv webbplats för Cecilia, publicerad via GitHub Pages och ko
 1. I det separata Supabase-projektet Stjärnklart, öppna SQL Editor.
 2. Kör innehållet i `supabase/schema.sql`.
 3. Hämta projektets URL och publishable/anon key.
-4. Lägg dem i `app.js` som `SUPABASE_URL` och `SUPABASE_PUBLISHABLE_KEY`.
+4. Lägg projektets URL och publishable/anon-nyckel i konstanterna `STJARNKLART_SUPABASE_URL` och `STJARNKLART_SUPABASE_KEY` i `app.js`.
 5. Använd aldrig service_role-nyckeln i den publicerade webbplatsen.
 
 ## GitHub Pages
