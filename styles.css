@@ -398,7 +398,17 @@ html, body {
 
 
 
-/* Bokningsknapp visas inne i tjänstens informationsfönster */
+
+/* Ren och stabil layout i tjänsternas informationsfönster */
+#modal-body{
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+#modal-body > *{
+  max-width:100%;
+}
 .modal-actions{
   display:flex;
   align-items:center;
@@ -406,11 +416,7 @@ html, body {
   flex-wrap:wrap;
   margin-top:24px;
 }
-#modal-body{
-  display:flex;
-  margin:0;
-}
-#modal-body .service-book-button,
+.modal-actions .service-book-button,
 .modal-actions .modal-action-close{
   display:inline-flex;
   align-items:center;
@@ -428,6 +434,13 @@ html, body {
   font-weight:600;
   line-height:1;
   letter-spacing:normal;
+}
+.modal-note{
+  margin-top:24px;
+  margin-bottom:0;
+  border-top:1px solid #d3b46c55;
+  padding-top:16px;
+  font-size:12px;
 }
 .direct-booking-choice[hidden]{display:none!important;}
 .direct-booking-service{
