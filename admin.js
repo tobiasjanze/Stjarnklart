@@ -5,7 +5,7 @@
   const recovery=document.getElementById("admin-recovery"),recoveryForm=document.getElementById("admin-recovery-form"),recoveryMsg=document.getElementById("admin-recovery-message");
   const recoveryHash=new URLSearchParams(window.location.hash.replace(/^#/,''));
   const recoveryQuery=new URLSearchParams(window.location.search);
-  let recoveryMode=recoveryHash.get('type')==='recovery' || recoveryQuery.get('type')==='recovery' || recoveryQuery.has('code') || recoveryQuery.has('token_hash') || (recoveryHash.has('access_token') && recoveryHash.has('refresh_token'));
+  let recoveryMode=recoveryQuery.get('mode')==='recovery' || recoveryHash.get('type')==='recovery' || recoveryQuery.get('type')==='recovery' || recoveryQuery.has('code') || recoveryQuery.has('token_hash') || (recoveryHash.has('access_token') && recoveryHash.has('refresh_token'));
   const inboxMsg=document.getElementById("admin-inbox-message"),list=document.getElementById("admin-request-list");
   const filter=document.getElementById("admin-filter"),count=document.getElementById("admin-count");
   const say=(el,msg,error=false)=>{el.textContent=msg;el.classList.toggle("error",error);};
