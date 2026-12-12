@@ -78,6 +78,20 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     const serviceField = document.getElementById("contact-service-field");
     const directChoice = document.getElementById("direct-booking-choice");
     const directServiceLabel = document.getElementById("direct-booking-service");
+    const contactIntro = document.getElementById("contact-intro");
+    const introEyebrow = document.getElementById("contact-intro-eyebrow");
+    const introTitle = document.getElementById("contact-intro-title");
+    const introCopy = document.getElementById("contact-intro-copy");
+    const introNote = document.getElementById("contact-intro-note");
+    const serviceImage = document.getElementById("contact-service-image");
+    const serviceImages = {
+      aura:"assets/auralasning.PNG",
+      chakra:"assets/chakra.PNG",
+      sittning:"assets/Sittning.PNG",
+      arslasning:"assets/kort.PNG",
+      kort:"assets/kort.PNG",
+      djur:"assets/djur.PNG"
+    };
     const option = Array.from(serviceSelect?.options || []).find(item => item.value === serviceName);
     if (!form || !serviceSelect || !serviceField || !directChoice || !option) return;
     if (option.hasAttribute("data-december-only") && new Date().getMonth() !== 11) return;
@@ -86,6 +100,18 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     serviceField.hidden = true;
     directChoice.hidden = false;
     directServiceLabel.textContent = serviceName;
+
+    // Visa tydligt vilken tjänst som bokas, med samma bild som tjänstekortet.
+    if (contactIntro && introEyebrow && introTitle && introCopy && introNote && serviceImage) {
+      contactIntro.classList.add("is-direct-booking");
+      introEyebrow.textContent = "Du bokar följande tjänst";
+      introTitle.textContent = serviceName;
+      introCopy.textContent = "Fyll i dina uppgifter nedan för att skicka din bokningsförfrågan.";
+      introNote.hidden = true;
+      serviceImage.src = serviceImages[serviceKey] || "";
+      serviceImage.alt = serviceName;
+      serviceImage.hidden = false;
+    }
     closeModal();
     document.getElementById("kontakt")?.scrollIntoView({behavior:"smooth",block:"start"});
     window.setTimeout(() => form.querySelector('[name="name"]')?.focus({preventScroll:true}),450);
