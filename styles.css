@@ -401,9 +401,14 @@ html, body {
 /* Bokningsknapp visas inne i tjänstens informationsfönster */
 #modal-body .service-book-button{
   display:inline-flex;
-  width:auto;
-  min-width:190px;
-  margin-top:24px;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:58px;
+  margin-top:26px;
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:.12em;
 }
 .direct-booking-choice[hidden]{display:none!important;}
 .direct-booking-service{
