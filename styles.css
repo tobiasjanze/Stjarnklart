@@ -695,3 +695,11 @@ html, body {
 }
 .admin-inbox-heading.has-new-requests .admin-read-status,
 .admin-inbox-heading.all-requests-read .admin-read-status{color:#fff}
+
+/* Säkerställ samma tydliga knapptext även för adminsidans utloggning. */
+.admin-title-row #admin-logout{
+  font-family:inherit;
+  font-size:18px !important;
+  font-weight:700 !important;
+  line-height:1.2 !important;
+}
