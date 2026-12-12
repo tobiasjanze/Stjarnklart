@@ -15,6 +15,9 @@
   const count = document.getElementById("admin-count");
   const logoutButton = document.getElementById("admin-logout");
   const refreshButton = document.getElementById("admin-refresh");
+  const inboxHeading = document.getElementById("admin-inbox-heading");
+  const newCount = document.getElementById("admin-new-count");
+  const newLabel = document.getElementById("admin-new-label");
 
   const say = (element, message, isError = false) => {
     if (!element) return;
@@ -192,44 +195,66 @@
   };
 
   function renderRequest(item) {
-    const card = makeElement("article", "admin-request");
-    const heading = makeElement("div", "admin-request-head");
-    const statusNames = { new: "Ny", read: "Läst", replied: "Besvarad", closed: "Avslutad" };
-    heading.append(
-      makeElement("h2", "", item.name),
-      makeElement("span", "admin-pill", statusNames[item.status] || "Okänd status")
+    const card = makeElement("article", "admin-request" + (item.status === "new" ? " is-new" : ""));
+    const summary = makeElement("button", "admin-request-summary");
+    summary.type = "button";
+    summary.setAttribute("aria-expanded", "false");
+    summary.setAttribute("aria-label", "Visa förfrågan: " + (item.service || "Kontaktförfrågan"));
+    const summaryMain = makeElement("span", "admin-request-summary-main");
+    summaryMain.append(
+      makeElement("span", "admin-request-service", item.service || "Kontaktförfrågan"),
+      makeElement("span", "admin-request-meta", item.created_at
+        ? new Date(item.created_at).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })
+        : "")
     );
-    card.append(heading);
+    const summarySide = makeElement("span", "admin-request-summary-side");
+    if (item.status === "new") summarySide.append(makeElement("span", "admin-pill admin-pill-new", "NY"));
+    else summarySide.append(makeElement("span", "admin-pill", ({ read:"Läst", replied:"Besvarad", closed:"Avslutad" })[item.status] || "Okänd status"));
+    summarySide.append(makeElement("span", "admin-expand-indicator", "Visa"));
+    summary.append(summaryMain, summarySide);
+    card.append(summary);
 
-    const date = item.created_at
-      ? new Date(item.created_at).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })
-      : "";
-    card.append(makeElement("p", "admin-request-meta", date + (item.service ? " · " + item.service : "")));
-
-    const details = makeElement("div", "admin-request-details");
+    const details = makeElement("div", "admin-request-expanded");
+    details.hidden = true;
+    details.append(makeElement("h2", "admin-request-person", item.name || "Namn saknas"));
+    const contact = makeElement("div", "admin-request-details");
     if (item.email) {
       const mail = makeElement("a", "", item.email);
       mail.href = "mailto:" + item.email;
-      details.append(mail);
-    } else {
-      details.append(makeElement("span", "", "Ingen e-postadress"));
-    }
+      contact.append(mail);
+    } else contact.append(makeElement("span", "", "Ingen e-postadress"));
     if (item.phone) {
       const tel = makeElement("a", "", item.phone);
-      const safePhone = item.phone.replace(/[^+\d]/g, "");
-      if (safePhone) {
-        tel.href = "tel:" + safePhone;
-        details.append(tel);
-      }
+      const safePhone = item.phone.replace(/[^+\\d]/g, "");
+      if (safePhone) { tel.href = "tel:" + safePhone; contact.append(tel); }
     }
-    details.append(makeElement("span", "", "Önskad kontakt: " + (item.contact_method || "E-post")));
-    card.append(details);
-    card.append(makeElement("p", "admin-request-message", item.message));
-
+    contact.append(makeElement("span", "", "Önskad kontakt: " + (item.contact_method || "E-post")));
+    details.append(contact);
+    details.append(makeElement("p", "admin-request-message", item.message || "Inget meddelande."));
     const controls = makeElement("div", "admin-request-controls");
+
+    if (item.status === "new") {
+      const markRead = makeElement("button", "admin-mark-read", "Markera som läst");
+      markRead.type = "button";
+      markRead.addEventListener("click", async () => {
+        markRead.disabled = true;
+        try {
+          const { error } = await db.from("contact_requests").update({ status: "read" }).eq("id", item.id);
+          if (error) throw error;
+          say(inboxMsg, "Förfrågan markerad som läst.");
+          await loadRequests();
+        } catch (error) {
+          console.error("Stjärnklart mark read:", error);
+          say(inboxMsg, "Kunde inte markera förfrågan som läst. Försök igen.", true);
+          markRead.disabled = false;
+        }
+      });
+      controls.append(markRead);
+    }
+
     const label = makeElement("label", "", "Status: ");
     const select = document.createElement("select");
-    select.setAttribute("aria-label", "Ändra status för " + item.name);
+    select.setAttribute("aria-label", "Ändra status för " + (item.name || "förfrågan"));
     [["new", "Ny"], ["read", "Läst"], ["replied", "Besvarad"], ["closed", "Avslutad"]].forEach(([value, text]) => {
       const option = document.createElement("option");
       option.value = value;
@@ -237,15 +262,12 @@
       option.selected = item.status === value;
       select.append(option);
     });
-
     select.addEventListener("change", async () => {
       const previousStatus = item.status;
       const nextStatus = select.value;
       select.disabled = true;
       try {
-        const { error } = await db.from("contact_requests")
-          .update({ status: nextStatus })
-          .eq("id", item.id);
+        const { error } = await db.from("contact_requests").update({ status: nextStatus }).eq("id", item.id);
         if (error) throw error;
         say(inboxMsg, "Status uppdaterad.");
         await loadRequests();
@@ -253,14 +275,22 @@
         console.error("Stjärnklart status update:", error);
         select.value = previousStatus;
         say(inboxMsg, "Kunde inte spara status. Försök igen.", true);
-      } finally {
-        select.disabled = false;
-      }
+      } finally { select.disabled = false; }
     });
-
     label.append(select);
     controls.append(label);
-    card.append(controls);
+    details.append(controls);
+
+    summary.addEventListener("click", () => {
+      const opening = details.hidden;
+      details.hidden = !opening;
+      summary.setAttribute("aria-expanded", String(opening));
+      card.classList.toggle("is-expanded", opening);
+      summary.querySelector(".admin-expand-indicator").textContent = opening ? "Dölj" : "Visa";
+      // Att öppna kortet läser inte automatiskt in statusen. Administratören
+      // bekräftar aktivt med knappen "Markera som läst".
+    });
+    card.append(details);
     return card;
   }
 
@@ -271,22 +301,29 @@
     list.replaceChildren();
 
     try {
-      let query = db.from("contact_requests")
+      const { data, error } = await db.from("contact_requests")
         .select("id,name,email,service,message,created_at,status,contact_method,phone")
         .order("created_at", { ascending: false });
-      if (filter.value !== "all") query = query.eq("status", filter.value);
-
-      const { data, error } = await query;
       if (error) throw error;
       if (currentLoadId !== requestLoadId) return;
 
-      count.textContent = data.length + (data.length === 1 ? " förfrågan" : " förfrågningar");
-      if (!data.length) {
-        list.append(makeElement("p", "admin-empty", "Här finns inga förfrågningar ännu."));
+      const allItems = data || [];
+      const unread = allItems.filter(item => item.status === "new").length;
+      if (newCount) newCount.textContent = String(unread);
+      if (newLabel) newLabel.textContent = unread === 1 ? "Ny förfrågan väntar" : unread > 1 ? "Nya förfrågningar väntar" : "Alla förfrågningar är lästa";
+      if (inboxHeading) {
+        inboxHeading.classList.toggle("has-new-requests", unread > 0);
+        inboxHeading.classList.toggle("all-requests-read", unread === 0);
+      }
+
+      const visibleItems = filter.value === "all" ? allItems : allItems.filter(item => item.status === filter.value);
+      count.textContent = visibleItems.length + (visibleItems.length === 1 ? " förfrågan" : " förfrågningar");
+      if (!visibleItems.length) {
+        list.append(makeElement("p", "admin-empty", "Här finns inga förfrågningar i den här kategorin."));
         say(inboxMsg, "");
         return;
       }
-      data.forEach(item => list.append(renderRequest(item)));
+      visibleItems.forEach(item => list.append(renderRequest(item)));
       say(inboxMsg, "");
     } catch (error) {
       console.error("Stjärnklart load requests:", error);
