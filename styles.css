@@ -675,3 +675,18 @@ html, body {
   .admin-request-expanded{padding:4px 16px 18px}
   .admin-request-details{flex-direction:column;gap:8px}
 }
+
+
+/* Filtrerad ärendesammanfattning: siffran följer filtret, färgen följer olästa ärenden */
+.admin-new-summary{flex-wrap:wrap}
+.admin-read-status{
+  display:block;
+  flex-basis:100%;
+  margin-left:54px;
+  margin-top:-5px;
+  color:#fff;
+  font-size:13px;
+  line-height:1.4;
+}
+.admin-inbox-heading.has-new-requests .admin-read-status,
+.admin-inbox-heading.all-requests-read .admin-read-status{color:#fff}
