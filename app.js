@@ -64,9 +64,8 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     kort:"Medial vägledning med kort",
     djur:"Djurkommunikation"
   };
-  // Modalrutan återanvänds mellan tjänster. Ta bort föregående bokningsknapp
-  // så att det alltid bara finns en BOKA-knapp, oavsett hur många kort som öppnats.
-  modal.querySelectorAll(".service-book-button").forEach(button => button.remove());
+  const actions = modal.querySelector(".modal-actions");
+  if (!actions) return;
 
   const bookingButton = document.createElement("button");
   bookingButton.type = "button";
@@ -91,14 +90,21 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     document.getElementById("kontakt")?.scrollIntoView({behavior:"smooth",block:"start"});
     window.setTimeout(() => form.querySelector('[name="name"]')?.focus({preventScroll:true}),450);
   });
-  modal.querySelector(".modal-actions")?.prepend(bookingButton);
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "button button-gold modal-action-close";
+  closeButton.textContent = "Stäng";
+  closeButton.addEventListener("click", closeModal);
+
+  // Ersätt hela knappsektionen varje gång: exakt två knappar kan visas.
+  actions.replaceChildren(bookingButton, closeButton);
 
   symbol.textContent=s.symbol;
   modal.scrollTop = 0;
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
-  modal.querySelector(".modal-close").focus();
+  closeButton.focus();
 }));
 modal?.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",closeModal));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();});
 
