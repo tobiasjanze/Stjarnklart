@@ -87,9 +87,10 @@ document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("clic
     document.getElementById("kontakt")?.scrollIntoView({behavior:"smooth",block:"start"});
     window.setTimeout(() => form.querySelector('[name="name"]')?.focus({preventScroll:true}),450);
   });
-  body.appendChild(bookingButton);
+  modal.querySelector(".modal-actions")?.prepend(bookingButton);
 
   symbol.textContent=s.symbol;
+  modal.scrollTop = 0;
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
