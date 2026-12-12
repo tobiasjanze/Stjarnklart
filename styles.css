@@ -735,3 +735,27 @@ html, body {
     max-width:100%;
   }
 }
+
+/* Minsta läsbara textstorlek i administrationsinnehållet */
+.admin-main :is(
+  p, label, input, select, option, button, a, small,
+  .eyebrow, .muted, .admin-message, .admin-pill,
+  .admin-request-meta, .admin-request-details,
+  .admin-expand-indicator, .admin-read-status,
+  .admin-empty, .admin-quiet-button, .admin-new-summary
+){
+  font-size:18px !important;
+  line-height:1.4;
+}
+.admin-main .admin-request-service{font-size:18px !important}
+.admin-main .admin-request-summary-side .admin-pill{font-size:18px !important}
+.admin-main .admin-request-controls select{font-size:18px !important}
+.admin-main .admin-toolbar #admin-count,
+.admin-main .admin-toolbar #admin-filter,
+.admin-main .admin-toolbar #admin-refresh{font-size:18px !important}
+.admin-main .admin-read-status{font-size:18px !important}
+@media(max-width:600px){
+  .admin-main :is(p,label,input,select,option,button,a,small,.admin-pill,.admin-request-meta,.admin-request-details,.admin-expand-indicator,.admin-read-status){
+    font-size:18px !important;
+  }
+}
