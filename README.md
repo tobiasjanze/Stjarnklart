@@ -29,10 +29,11 @@ Endast användare som finns i `admin_users` kan läsa bokningsförfrågningar. D
 ## Administration
 
 - Diskret länk **Administratör** finns i sidfoten på hemsidan.
-- Administrationssidan: `https://tobiasjanze.github.io/admin.html`.
+- Administrationssidan: `https://tobiasjanze.github.io/Stjarnklart/admin.html`.
 - Inloggning sker med Supabase Auth. Sessionen sparas säkert av Supabase-klienten och kan avslutas med Logga ut.
 - Administratören kan läsa förfrågningar och ändra status: Ny, Läst, Besvarad eller Avslutad.
-- Det finns ingen publik funktion för glömt lösenord. Projektägaren hanterar lösenordsbyte för Cecilia manuellt via Supabase Dashboard → Authentication → Users. Konton skapas endast manuellt av projektägaren.
+- Både Cecilia och Tobias kan ha administratörsbehörighet genom varsin användare i Supabase Auth och varsin rad i `admin_users`.
+- Det finns ingen publik funktion för glömt lösenord. Konton och lösenordsbyten hanteras av projektägaren via Supabase Dashboard. Konton skapas endast manuellt av projektägaren.
 
 ## Säkerhet
 
