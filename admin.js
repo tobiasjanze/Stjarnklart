@@ -5,7 +5,7 @@
   const recovery=document.getElementById("admin-recovery"),recoveryForm=document.getElementById("admin-recovery-form"),recoveryMsg=document.getElementById("admin-recovery-message");
   const recoveryHash=new URLSearchParams(window.location.hash.replace(/^#/,''));
   const recoveryQuery=new URLSearchParams(window.location.search);
-  let recoveryMode=recoveryQuery.get('mode')==='recovery' || recoveryHash.get('type')==='recovery' || recoveryQuery.get('type')==='recovery' || recoveryQuery.has('code') || recoveryQuery.has('token_hash') || (recoveryHash.has('access_token') && recoveryHash.has('refresh_token'));
+  let recoveryMode=recoveryHash.get('type')==='recovery' || recoveryQuery.get('type')==='recovery' || recoveryQuery.has('code') || recoveryQuery.has('token_hash') || (recoveryHash.has('access_token') && recoveryHash.has('refresh_token'));
   const inboxMsg=document.getElementById("admin-inbox-message"),list=document.getElementById("admin-request-list");
   const filter=document.getElementById("admin-filter"),count=document.getElementById("admin-count");
   const say=(el,msg,error=false)=>{el.textContent=msg;el.classList.toggle("error",error);};
@@ -18,6 +18,7 @@
   }
   const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   if(recoveryMode) showRecovery();
+  else if(recoveryQuery.get('mode')==='recovery') { login.classList.add('admin-hidden'); recovery.classList.remove('admin-hidden'); say(recoveryMsg,'Öppna återställningslänken från mejlet för att få en giltig session innan du väljer nytt lösenord.',true); recoveryForm.querySelector('button[type="submit"]').disabled=true; }
   async function checkAdmin(){
     const {data,error}=await db.rpc("is_stjarnklart_admin");
     if(error||data!==true){await db.auth.signOut();showLogin("Kontot saknar administratörsbehörighet. Kontakta webbplatsens administratör.");return;}
@@ -45,6 +46,8 @@
   });
   recoveryForm.addEventListener("submit",async e=>{
     e.preventDefault();
+    const {data:sessionData}=await db.auth.getSession();
+    if(!sessionData.session){say(recoveryMsg,'Ingen giltig återställningssession hittades. Öppna den senaste återställningslänken från mejlet först.',true);return;}
     const password=recoveryForm.elements.password.value;
     const confirm=recoveryForm.elements.confirmPassword.value;
     if(password.length<8){say(recoveryMsg,"Lösenordet måste innehålla minst 8 tecken.",true);return;}
@@ -83,8 +86,13 @@
     data.forEach(item=>list.append(render(item)));say(inboxMsg,"");
   }
   db.auth.onAuthStateChange((event,session)=>{
-    if(event==="PASSWORD_RECOVERY"){showRecovery();return;}
-    if(!session&&!recoveryMode)showLogin();
+    if(event==="PASSWORD_RECOVERY" && session){recoveryMode=true;showRecovery();recoveryForm.querySelector('button[type="submit"]').disabled=false;return;}
+    if(!session&&!recoveryMode&&recoveryQuery.get('mode')!=='recovery')showLogin();
   });
-  db.auth.getSession().then(({data})=>{if(data.session&&!recoveryMode)checkAdmin();else if(!recoveryMode)showLogin("");});
+  db.auth.getSession().then(({data})=>{
+    if(recoveryMode && data.session){showRecovery();recoveryForm.querySelector('button[type="submit"]').disabled=false;}
+    else if(recoveryMode){recoveryMode=false;showLogin('Återställningslänken saknar en giltig session. Öppna den senaste länken från mejlet igen.');}
+    else if(recoveryQuery.get('mode')==='recovery'){login.classList.add('admin-hidden');recovery.classList.remove('admin-hidden');recoveryForm.querySelector('button[type="submit"]').disabled=true;say(recoveryMsg,'Öppna återställningslänken från mejlet för att få en giltig session innan du väljer nytt lösenord.',true);}
+    else if(data.session)checkAdmin();else showLogin('');
+  });
 })();
