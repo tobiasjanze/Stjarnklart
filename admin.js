@@ -237,6 +237,7 @@
     if (item.status === "new") {
       const markRead = makeElement("button", "admin-mark-read", "Läst");
       markRead.type = "button";
+      markRead.style.cssText = "font-size:18px!important;font-weight:700;line-height:1.2;padding:10px 18px;min-height:42px;";
       markRead.addEventListener("click", async () => {
         markRead.disabled = true;
         try {
