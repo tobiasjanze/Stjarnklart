@@ -703,3 +703,35 @@ html, body {
   font-weight:700 !important;
   line-height:1.2 !important;
 }
+
+/* Gemensam tydlig textstorlek för administrationssidans filterrad. */
+.admin-toolbar #admin-count,
+.admin-toolbar #admin-filter,
+.admin-toolbar #admin-refresh{
+  font-family:inherit;
+  font-size:18px !important;
+  font-weight:700;
+  line-height:1.2;
+}
+.admin-toolbar #admin-count{
+  padding:9px 14px;
+}
+.admin-toolbar #admin-filter{
+  min-height:46px;
+  padding:10px 14px;
+}
+.admin-toolbar #admin-filter option{
+  font-size:18px;
+}
+.admin-toolbar #admin-refresh{
+  padding:8px 2px;
+}
+@media(max-width:600px){
+  .admin-toolbar{
+    align-items:stretch;
+    gap:10px;
+  }
+  .admin-toolbar #admin-filter{
+    max-width:100%;
+  }
+}
