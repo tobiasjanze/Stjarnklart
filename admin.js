@@ -311,9 +311,22 @@
 
       const allItems = data || [];
       const unread = allItems.filter(item => item.status === "new").length;
-      const visibleItems = filter.value === "all"
-        ? allItems
-        : allItems.filter(item => item.status === filter.value);
+      // Visa alltid olästa förfrågningar först i vyn "Alla förfrågningar".
+      // Inom respektive grupp visas de senast inkomna först.
+      const visibleItems = (filter.value === "all"
+        ? [...allItems]
+        : allItems.filter(item => item.status === filter.value)
+      ).sort((a, b) => {
+        if (filter.value === "all") {
+          const aIsNew = a.status === "new";
+          const bIsNew = b.status === "new";
+          if (aIsNew !== bIsNew) return aIsNew ? -1 : 1;
+        }
+
+        const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+        return bTime - aTime;
+      });
 
       const filterLabels = {
         all: "Totalt antal förfrågningar",
