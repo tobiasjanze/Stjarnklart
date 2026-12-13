@@ -45,7 +45,7 @@ create policy "Anyone can submit a contact request" on public.contact_requests f
 with check (
   char_length(trim(name)) between 1 and 120
   and char_length(trim(email)) between 3 and 254
-  and char_length(trim(message)) between 1 and 5000
+  and char_length(trim(coalesce(message, ''))) between 0 and 5000
   and service is not null and char_length(trim(service)) between 1 and 120
   and status = 'new'
   and contact_method in ('E-post','Telefon')
