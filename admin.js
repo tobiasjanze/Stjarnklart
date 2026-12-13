@@ -231,7 +231,7 @@
     }
     contact.append(makeElement("span", "", "Önskad kontakt: " + (item.contact_method || "E-post")));
     details.append(contact);
-    details.append(makeElement("p", "admin-request-message", item.message || "Inget meddelande."));
+    details.append(makeElement("p", "admin-request-message", item.message || "Inget ytterligare meddelande angivet."));
     const controls = makeElement("div", "admin-request-controls");
 
     if (item.status === "new") {
