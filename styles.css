@@ -793,3 +793,29 @@ html, body {
   .admin-view-tabs{width:100%;gap:8px}
   .admin-view-tab{flex:1 1 auto;padding:10px 12px}
 }
+
+
+/* Färg på administrationsöversikten följer alltid vald vy. */
+.admin-inbox-heading.view-active{
+  background:#8b672b;
+  border-color:#f0d18a;
+}
+.admin-inbox-heading.view-closed{
+  background:#245d43;
+  border-color:#70b58b;
+}
+.admin-inbox-heading.view-all{
+  background:#49345e;
+  border-color:#b99acb;
+}
+.admin-inbox-heading.view-active h1,
+.admin-inbox-heading.view-active .eyebrow,
+.admin-inbox-heading.view-active .muted,
+.admin-inbox-heading.view-closed h1,
+.admin-inbox-heading.view-closed .eyebrow,
+.admin-inbox-heading.view-closed .muted,
+.admin-inbox-heading.view-all h1,
+.admin-inbox-heading.view-all .eyebrow,
+.admin-inbox-heading.view-all .muted{
+  color:#fff !important;
+}
