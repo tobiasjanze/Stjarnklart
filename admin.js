@@ -350,12 +350,20 @@
       if (newLabel) newLabel.textContent = viewLabels[currentView] || "Förfrågningar";
       if (readStatusLabel) {
         readStatusLabel.textContent = unread > 0
-          ? unread + (unread === 1 ? " ny oläst förfrågan väntar" : " nya olästa förfrågningar väntar")
+          ? unread + (unread === 1
+            ? " ny oläst förfrågan totalt väntar"
+            : " nya olästa förfrågningar totalt väntar")
           : "Alla förfrågningar är lästa";
       }
       if (inboxHeading) {
-        inboxHeading.classList.toggle("has-new-requests", unread > 0);
-        inboxHeading.classList.toggle("all-requests-read", unread === 0);
+        inboxHeading.classList.remove(
+          "has-new-requests",
+          "all-requests-read",
+          "view-active",
+          "view-closed",
+          "view-all"
+        );
+        inboxHeading.classList.add("view-" + currentView);
       }
 
       count.textContent = visibleItems.length + (visibleItems.length === 1 ? " förfrågan" : " förfrågningar");
