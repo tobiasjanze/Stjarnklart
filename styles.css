@@ -759,3 +759,37 @@ html, body {
     font-size:18px !important;
   }
 }
+
+
+/* Tydliga vyflikar för aktiva, avslutade och alla förfrågningar */
+.admin-view-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.admin-view-tab{
+  min-height:46px;
+  padding:9px 16px;
+  border:1px solid #d0b8de66;
+  border-radius:999px;
+  background:#1b102c;
+  color:#e8d5f0;
+  font:700 18px/1.2 "DM Sans",sans-serif;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.admin-view-tab:hover,
+.admin-view-tab:focus-visible{
+  border-color:#f0d18a;
+  outline:none;
+}
+.admin-view-tab.is-active{
+  background:#49345e;
+  border-color:#d6b66e;
+  color:#f4dfae;
+}
+@media(max-width:600px){
+  .admin-view-tabs{width:100%;gap:8px}
+  .admin-view-tab{flex:1 1 auto;padding:10px 12px}
+}
