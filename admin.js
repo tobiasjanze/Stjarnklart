@@ -11,7 +11,8 @@
   const recoveryMsg = document.getElementById("admin-recovery-message");
   const inboxMsg = document.getElementById("admin-inbox-message");
   const list = document.getElementById("admin-request-list");
-  const filter = document.getElementById("admin-filter");
+  const viewTabs = Array.from(document.querySelectorAll(".admin-view-tab"));
+  let currentView = "active";
   const count = document.getElementById("admin-count");
   const logoutButton = document.getElementById("admin-logout");
   const refreshButton = document.getElementById("admin-refresh");
@@ -56,7 +57,7 @@
     inbox.classList.remove("admin-hidden");
   }
 
-  if (!login || !inbox || !form || !recovery || !recoveryForm || !list || !filter) return;
+  if (!login || !inbox || !form || !recovery || !recoveryForm || !list || !viewTabs.length) return;
 
   if (
     !window.supabase?.createClient ||
@@ -186,7 +187,15 @@
 
   logoutButton?.addEventListener("click", () => logout());
   refreshButton?.addEventListener("click", () => loadRequests());
-  filter.addEventListener("change", () => loadRequests());
+  viewTabs.forEach(tab => tab.addEventListener("click", () => {
+    currentView = tab.dataset.view;
+    viewTabs.forEach(button => {
+      const selected = button === tab;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    loadRequests();
+  }));
 
   const makeElement = (tag, className, value) => {
     const node = document.createElement(tag);
@@ -313,30 +322,32 @@
       const unread = allItems.filter(item => item.status === "new").length;
       // Visa alltid olästa förfrågningar först i vyn "Alla förfrågningar".
       // Inom respektive grupp visas de senast inkomna först.
-      const visibleItems = (filter.value === "all"
-        ? [...allItems]
-        : allItems.filter(item => item.status === filter.value)
-      ).sort((a, b) => {
-        if (filter.value === "all") {
+      const viewItems = currentView === "closed"
+        ? allItems.filter(item => item.status === "closed")
+        : currentView === "active"
+          ? allItems.filter(item => item.status !== "closed")
+          : [...allItems];
+
+      // Olästa förfrågningar prioriteras först i Aktiva och Alla.
+      // Inom varje statusgrupp visas de senast inkomna först.
+      const visibleItems = viewItems.sort((a, b) => {
+        if (currentView !== "closed") {
           const aIsNew = a.status === "new";
           const bIsNew = b.status === "new";
           if (aIsNew !== bIsNew) return aIsNew ? -1 : 1;
         }
-
         const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
         const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
         return bTime - aTime;
       });
 
-      const filterLabels = {
-        all: "Totalt antal förfrågningar",
-        new: "Nya förfrågningar",
-        read: "Lästa förfrågningar",
-        replied: "Besvarade förfrågningar",
-        closed: "Avslutade förfrågningar"
+      const viewLabels = {
+        active: "Aktiva förfrågningar",
+        closed: "Avslutade förfrågningar",
+        all: "Totalt antal förfrågningar"
       };
       if (newCount) newCount.textContent = String(visibleItems.length);
-      if (newLabel) newLabel.textContent = filterLabels[filter.value] || "Förfrågningar i valt filter";
+      if (newLabel) newLabel.textContent = viewLabels[currentView] || "Förfrågningar";
       if (readStatusLabel) {
         readStatusLabel.textContent = unread > 0
           ? unread + (unread === 1 ? " ny oläst förfrågan väntar" : " nya olästa förfrågningar väntar")
